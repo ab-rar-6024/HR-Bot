@@ -12,6 +12,9 @@ app_port: 7860
 An enterprise biometric security, tamper detection, and anti-deepfake interview verification suite.  
 **HR Bot** is a specialized child module of the [AI Authenticity Checker](https://github.com/ab-rar-6024/ai-authenticity-checker) ecosystem ([ProofyX Web App](https://proofyx.vercel.app/)).
 
+**Live App**: [https://abr-6024-proofyx-hr-bot.hf.space](https://abr-6024-proofyx-hr-bot.hf.space)  
+**Hugging Face Space**: [abr-6024/proofyx-hr-bot](https://huggingface.co/spaces/abr-6024/proofyx-hr-bot)
+
 ## Project Creators
 - **Muhammed Sayeedur Rahman** — CEO
 - **Mohamed Abrar** — Creator & Developer

@@ -181,7 +181,7 @@ def hr_approve_action(token: str, request: Request, decision: str = Form(...)):
             if not existing:
                 c.execute(
                     "INSERT INTO users (id, email, name, role, pw_hash, must_change, created_utc) VALUES (?,?,?,?,?,?,?)",
-                    (str(uuid.uuid4()), req["email"], req["name"], "hr", req["pw_hash"], 1, now),
+                    (str(uuid.uuid4()), req["email"], req["name"], "hr", req["pw_hash"], 0, now),
                 )
 
     origin = (

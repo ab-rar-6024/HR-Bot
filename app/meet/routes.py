@@ -304,16 +304,21 @@ def _send_mail(to: str, subject: str, body: str, attachment: tuple[bytes, str, s
     resend_key = os.getenv("VERIFYOPS_RESEND_API_KEY")
     if resend_key:
         try:
+            import base64
             import httpx
+            payload = {
+                "from": os.getenv("VERIFYOPS_SMTP_FROM", "ProofyX VerifyOps <onboarding@resend.dev>"),
+                "to": [to],
+                "subject": subject,
+                "text": body,
+            }
+            if attachment:
+                att_data, att_name, _ = attachment
+                payload["attachments"] = [{"filename": att_name, "content": base64.b64encode(att_data).decode("ascii")}]
             r = httpx.post(
                 "https://api.resend.com/emails",
                 headers={"Authorization": f"Bearer {resend_key}"},
-                json={
-                    "from": os.getenv("VERIFYOPS_SMTP_FROM", "ProofyX VerifyOps <onboarding@resend.dev>"),
-                    "to": [to],
-                    "subject": subject,
-                    "text": body,
-                },
+                json=payload,
                 timeout=15,
             )
             if r.status_code < 300:

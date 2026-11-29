@@ -44,12 +44,38 @@ def favicon():
     return RawResponse(content=_FAVICON_SVG, media_type="image/svg+xml")
 
 
+_LOGIN_BG_SVG = b"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1A2D42"/>
+      <stop offset="50%" stop-color="#243548"/>
+      <stop offset="100%" stop-color="#1A2D42"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#g)"/>
+  <g stroke="#C0C8CA" stroke-opacity="0.14" stroke-width="1.5" fill="none">
+    <path d="M0 700 Q 400 550 800 680 T 1600 620"/>
+    <path d="M0 760 Q 450 610 850 730 T 1600 690"/>
+    <path d="M0 200 Q 500 320 900 180 T 1600 260"/>
+    <line x1="180" y1="120" x2="360" y2="240"/>
+    <line x1="360" y1="240" x2="220" y2="410"/>
+    <line x1="1420" y1="180" x2="1240" y2="320"/>
+    <line x1="1240" y1="320" x2="1380" y2="520"/>
+  </g>
+  <g fill="#ffffff" fill-opacity="0.25">
+    <circle cx="180" cy="120" r="4"/>
+    <circle cx="360" cy="240" r="5"/>
+    <circle cx="220" cy="410" r="3"/>
+    <circle cx="1420" cy="180" r="4"/>
+    <circle cx="1240" cy="320" r="5"/>
+    <circle cx="1380" cy="520" r="3"/>
+  </g>
+</svg>"""
+
+
 @app.get("/login-bg.jpg", include_in_schema=False)
 def login_bg():
-    return FileResponse(
-        r"C:\Users\samoh\.gemini\antigravity-cli\brain\e2812759-2b47-4448-86ff-2169e29dbe7d\login_bg_1795959581937.jpg",
-        media_type="image/jpeg",
-    )
+    return RawResponse(content=_LOGIN_BG_SVG, media_type="image/svg+xml")
 
 
 _tunnel_proc = None

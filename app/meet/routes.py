@@ -301,6 +301,32 @@ class MeetingIn(BaseModel):
 
 
 def _send_mail(to: str, subject: str, body: str, attachment: tuple[bytes, str, str] | None = None) -> bool:
+    brevo_key = os.getenv("VERIFYOPS_BREVO_API_KEY")
+    if brevo_key:
+        try:
+            import base64
+            import httpx
+            sender_email = os.getenv("VERIFYOPS_BREVO_FROM") or os.getenv("VERIFYOPS_SMTP_USER") or "230171601082@crescent.education"
+            payload = {
+                "sender": {"name": "ProofyX VerifyOps", "email": sender_email},
+                "to": [{"email": to}],
+                "subject": subject,
+                "textContent": body,
+            }
+            if attachment:
+                att_data, att_name, _ = attachment
+                payload["attachment"] = [{"name": att_name, "content": base64.b64encode(att_data).decode("ascii")}]
+            r = httpx.post(
+                "https://api.brevo.com/v3/smtp/email",
+                headers={"api-key": brevo_key, "Content-Type": "application/json"},
+                json=payload,
+                timeout=15,
+            )
+            if r.status_code < 300:
+                return True
+            log.warning("Brevo email to %s failed (%s): %s", to, r.status_code, r.text)
+        except Exception as e:
+            log.warning("Brevo email to %s failed: %s", to, e)
     resend_key = os.getenv("VERIFYOPS_RESEND_API_KEY")
     if resend_key:
         try:

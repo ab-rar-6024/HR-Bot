@@ -267,8 +267,8 @@ class ChangePwIn(BaseModel):
 def api_login(body: LoginIn, request: Request, response: Response):
     token, u = auth.login(body.email, body.password, request.client.host if request.client else "?")
     is_https = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
-    response.set_cookie(auth.COOKIE, token, httponly=True, samesite="lax", max_age=auth.SESSION_HOURS * 3600,
-                        secure=is_https)
+    response.set_cookie(auth.COOKIE, token, httponly=True, samesite="none" if is_https else "lax",
+                        max_age=auth.SESSION_HOURS * 3600, secure=is_https)
     return {"role": u["role"], "name": u["name"], "must_change": bool(u["must_change"])}
 
 

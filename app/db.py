@@ -53,6 +53,17 @@ CREATE TABLE IF NOT EXISTS users (
     must_change INTEGER DEFAULT 0,
     created_utc TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS hr_requests (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    company TEXT NOT NULL,
+    email TEXT NOT NULL,
+    pw_hash TEXT NOT NULL,
+    proof_path TEXT NOT NULL,
+    approval_token TEXT UNIQUE NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    created_utc TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS sessions (
     token_hash TEXT PRIMARY KEY,
     user_id TEXT NOT NULL,
@@ -66,7 +77,8 @@ CREATE TABLE IF NOT EXISTS meetings (
     start_utc TEXT NOT NULL,
     duration_min INTEGER NOT NULL,
     created_utc TEXT NOT NULL,
-    cancelled INTEGER DEFAULT 0
+    cancelled INTEGER DEFAULT 0,
+    ended_utc TEXT
 );
 CREATE TABLE IF NOT EXISTS meeting_events (
     meeting_id TEXT NOT NULL,

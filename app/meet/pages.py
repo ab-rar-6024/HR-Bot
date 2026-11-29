@@ -1,115 +1,172 @@
-STYLE = """<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>
+import html
+
+LOGO_SVG = """<svg class="brand-logo-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M50 10L16 24V48C16 70 30.5 87.5 50 94C69.5 87.5 84 70 84 48V24L50 10Z" fill="#2E4156" stroke="#C0C8CA" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M35 50L45 60L66 39" stroke="#D4D8DD" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>"""
+
+def render_sidebar(active_page="hr", user_name="HR Officer"):
+    safe_name = html.escape(str(user_name or ''))
+    return f"""<aside class="sidebar">
+  <div class="sidebar-header">
+   {LOGO_SVG}
+   <div>
+    <div class="sidebar-brand">ProofyX VerifyOps</div>
+    <div class="mut" style="font-size:11.5px">Enterprise Portal</div>
+   </div>
+  </div>
+  <nav class="sidebar-nav">
+   <a class="nav-item {'active' if active_page=='hr' else ''}" href="/hr">Interview Sessions</a>
+   <a class="nav-item {'active' if active_page=='history' else ''}" href="/history">Call History</a>
+   <a class="nav-item {'active' if active_page=='verify' else ''}" href="/verify">ML Deepfake Gate</a>
+   <a class="nav-item {'active' if active_page=='review' else ''}" href="/review">Review Queue</a>
+   <a class="nav-item" href="/docs" target="_blank">API Documentation</a>
+   <a class="nav-item {'active' if active_page=='about' else ''}" href="/about" style="margin-top:auto">About Us</a>
+  </nav>
+  <div class="sidebar-footer">
+   <div class="user-profile-row">
+    <div class="user-avatar">HR</div>
+    <div style="min-width:0;flex:1">
+     <div id="meName" style="font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{safe_name}</div>
+     <div class="mut" style="font-size:11.5px">Administrator</div>
+    </div>
+   </div>
+   <button type="button" class="logout-btn-full" onclick="logout()">Sign Out</button>
+  </div>
+ </aside>"""
+
+STYLE = """<style>
 :root{
-  --bg:#e8eef8;--fg:#0f172a;
-  --glass:rgba(255,255,255,.58);--glass2:rgba(255,255,255,.38);--bd:rgba(255,255,255,.65);
-  --bd2:rgba(15,23,42,.08);
-  --pri:#2563eb;--pri-h:#1d4ed8;--red:#dc2626;--grn:#16a34a;--amb:#d97706;--mut:#475569;
-  --sh:0 8px 32px rgba(15,23,42,.10),inset 0 1px 0 rgba(255,255,255,.75);
+  --bg:#1A2D42;--fg:#ffffff;
+  --surface:#2E4156;--surface-sub:#243548;
+  --bd:#526880;--bd-focus:#ffffff;--bd2:#6b84a0;
+  --pri:#ffffff;--pri-h:#e2e8f0;--pri-light:rgba(255,255,255,.16);--pri-soft:rgba(255,255,255,.08);
+  --cyan:#ffffff;--cyan-dark:#D4D8DD;
+  --red:#f87171;--red-light:rgba(248,113,113,.18);
+  --grn:#4ade80;--grn-light:rgba(74,222,128,.18);
+  --amb:#fbbf24;--amb-light:rgba(251,191,36,.18);
+  --mut:#cbd5e1;--mut-light:#e2e8f0;
+  --sh:0 2px 6px rgba(10,18,28,.35);
+  --sh-lg:0 10px 25px rgba(10,18,28,.5);
 }
-@media (prefers-color-scheme:dark){:root{
-  --bg:#060b16;--fg:#f1f5f9;
-  --glass:rgba(17,25,40,.62);--glass2:rgba(30,41,59,.45);--bd:rgba(255,255,255,.14);
-  --bd2:rgba(255,255,255,.08);
-  --pri:#3b82f6;--pri-h:#2563eb;--mut:#94a3b8;
-  --sh:0 12px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);
-}}
 *{box-sizing:border-box}
 body{
   margin:0;min-height:100vh;background:var(--bg);color:var(--fg);
   font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;
-  -webkit-font-smoothing:antialiased;position:relative;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
 }
-body::before,body::after{
-  content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(80px);pointer-events:none;
-  animation:floatOrb 16s ease-in-out infinite alternate;
-}
-body::before{
-  width:520px;height:520px;top:-140px;left:-120px;
-  background:radial-gradient(circle,rgba(59,130,246,.38),rgba(16,185,129,.22) 60%,transparent 75%);
-}
-body::after{
-  width:560px;height:560px;bottom:-160px;right:-140px;animation-delay:-8s;
-  background:radial-gradient(circle,rgba(139,92,246,.32),rgba(14,165,233,.22) 60%,transparent 75%);
-}
-@keyframes floatOrb{0%{transform:translate(0,0) scale(1)}100%{transform:translate(40px,30px) scale(1.08)}}
 a{color:inherit;text-decoration:none}
+.app-layout{display:flex;min-height:100vh}
+.sidebar{
+  width:260px;background:var(--surface);border-right:1px solid var(--bd);
+  display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh;z-index:30;
+}
+.sidebar-header{height:60px;padding:0 20px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:12px}
+.brand-logo-svg{width:34px;height:34px;flex-shrink:0}
+.sidebar-brand{font-weight:700;font-size:15px;color:var(--pri-h);letter-spacing:-.01em}
+.sidebar-nav{padding:14px 10px;flex:1;display:flex;flex-direction:column;gap:4px}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:8px;
+  font-size:13.5px;font-weight:500;color:var(--mut);transition:all .15s;
+}
+.nav-item:hover{background:var(--surface-sub);color:var(--pri)}
+.nav-item.active{background:var(--pri-light);color:var(--pri);font-weight:600;border:1px solid rgba(56,189,248,.3)}
+.sidebar-footer{padding:16px;border-top:1px solid var(--bd);display:flex;flex-direction:column;gap:12px}
+.user-profile-row{display:flex;align-items:center;gap:10px}
+.user-avatar{
+  width:32px;height:32px;border-radius:50%;background:var(--pri-light);border:1px solid var(--bd-focus);
+  display:flex;align-items:center;justify-content:center;color:var(--pri);font-weight:700;font-size:13px;flex-shrink:0;
+}
+.logout-btn-full{
+  width:100%;padding:8px 12px;background:var(--surface-sub);border:1px solid var(--bd);border-radius:8px;
+  color:var(--red);font-size:12.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s;
+}
+.logout-btn-full:hover{background:var(--red-light);border-color:rgba(185,28,28,.3)}
+.main-content{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{
+  height:60px;background:var(--surface);border-bottom:1px solid var(--bd);
+  display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:20;
+}
+.content-body{padding:28px;max-width:1160px;width:100%}
 .wrap{max-width:1120px;margin:0 auto;padding:24px 20px}
-.nav{
-  background:var(--glass);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);
-  border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:20;
-  box-shadow:0 4px 20px rgba(15,23,42,.06);
-}
-.nav-in{max-width:1120px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:-.01em;margin-right:auto}
-.brand-dot{width:11px;height:11px;border-radius:4px;background:linear-gradient(135deg,#3b82f6,#10b981);display:inline-block;box-shadow:0 0 12px rgba(59,130,246,.6)}
-.nav-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.nav-link{padding:6px 11px;border-radius:10px;font-size:13px;color:var(--mut);font-weight:500;transition:background .15s,color .15s}
-.nav-link:hover{background:var(--glass2);color:var(--fg)}
 .card{
-  background:var(--glass);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);
-  border:1px solid var(--bd);border-radius:18px;padding:24px;margin-bottom:18px;box-shadow:var(--sh);
+  background:var(--surface);border:1px solid var(--bd);border-radius:12px;
+  padding:22px;margin-bottom:20px;box-shadow:var(--sh);
 }
-h1{font-size:22px;font-weight:700;margin:0 0 6px;letter-spacing:-.02em}
-h2{font-size:16px;font-weight:600;margin:0 0 14px;letter-spacing:-.01em}
-label{display:block;font-size:11.5px;font-weight:600;color:var(--mut);margin:12px 0 5px;text-transform:uppercase;letter-spacing:.04em}
+h1{font-size:22px;font-weight:700;margin:0 0 6px;color:var(--fg);letter-spacing:-.02em}
+h2{font-size:16px;font-weight:600;margin:0 0 14px;color:var(--fg);letter-spacing:-.01em}
+label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:12px 0 6px;letter-spacing:.02em}
 input,select{
-  width:100%;padding:10px 13px;border:1px solid var(--bd);border-radius:11px;
-  background:var(--glass2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  color:var(--fg);font:inherit;transition:border-color .15s,box-shadow .15s,background .15s;
+  width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;
+  background:var(--surface);color:var(--fg);font:inherit;transition:border-color .15s,box-shadow .15s;
 }
-input:focus,select:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px rgba(59,130,246,.22);background:var(--glass)}
+input:focus,select:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px rgba(14,165,233,.18)}
 button{
-  padding:10px 18px;border:0;border-radius:11px;
-  background:linear-gradient(135deg,var(--pri),#4f46e5);color:#fff;font:inherit;font-weight:600;cursor:pointer;
+  padding:9px 16px;border:1px solid transparent;border-radius:8px;
+  background:var(--pri);color:#1A2D42;font:inherit;font-weight:600;cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  box-shadow:0 4px 14px rgba(37,99,235,.28);transition:transform .12s,box-shadow .15s,opacity .15s;
+  transition:all .15s;box-shadow:var(--sh);
 }
-button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 20px rgba(37,99,235,.38)}
-button:active:not(:disabled){transform:translateY(0)}
+button:hover:not(:disabled){background:var(--pri-h);box-shadow:var(--sh-lg)}
 button.sec{
-  background:var(--glass2);color:var(--fg);border:1px solid var(--bd);box-shadow:none;
-  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  background:var(--surface);color:var(--fg);border:1px solid var(--bd);box-shadow:var(--sh);
 }
-button.sec:hover:not(:disabled){background:var(--glass);box-shadow:0 4px 12px rgba(15,23,42,.08)}
-button.red{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;box-shadow:0 4px 14px rgba(220,38,38,.28)}
-button.red:hover:not(:disabled){opacity:.95}
-button.sm{padding:6px 12px;font-size:12.5px;border-radius:9px}
-button:disabled{opacity:.5;cursor:not-allowed;transform:none}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:680px){.row{grid-template-columns:1fr}}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}@media(max-width:680px){.kpis{grid-template-columns:1fr}}
+button.sec:hover:not(:disabled){background:var(--surface-sub);border-color:var(--bd2)}
+button.red{background:var(--red);color:#fff}
+button.red:hover:not(:disabled){background:#991b1b}
+button.sm{padding:6px 12px;font-size:12.5px;border-radius:6px}
+button:disabled{opacity:.55;cursor:not-allowed}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:768px){.row{grid-template-columns:1fr}}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}@media(max-width:768px){.kpis{grid-template-columns:1fr}}
 .kpi{
-  background:var(--glass);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);
-  border:1px solid var(--bd);border-radius:16px;padding:16px 18px;box-shadow:var(--sh);
+  background:var(--surface);border:1px solid var(--bd);border-radius:12px;
+  padding:18px 20px;box-shadow:var(--sh);
 }
-.kpi .v{font-size:24px;font-weight:700;margin-top:4px;letter-spacing:-.02em}
+.kpi .v{font-size:26px;font-weight:700;margin-top:6px;color:var(--pri)}
 .mut{color:var(--mut);font-size:13px}
 .err{color:var(--red);font-size:13.5px;margin:10px 0 0;font-weight:500}
 .ok{color:var(--grn);font-size:13.5px;margin:10px 0 0}
 .notice{
-  background:var(--glass2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  border:1px solid var(--bd);border-left:4px solid var(--pri);border-radius:12px;padding:13px 15px;margin-top:14px;font-size:13.5px;
+  background:var(--pri-soft);border:1px solid var(--bd-focus);border-left:4px solid var(--pri);
+  border-radius:8px;padding:12px 14px;margin-top:14px;font-size:13.5px;color:var(--fg);
 }
 .pill{
   display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;
-  background:var(--glass2);border:1px solid var(--bd);color:var(--fg);white-space:nowrap;
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  background:var(--surface-sub);border:1px solid var(--bd);color:var(--fg);white-space:nowrap;
 }
-.pill.g{background:rgba(22,163,74,.16);color:var(--grn);border-color:rgba(22,163,74,.35)}
-.pill.r{background:rgba(220,38,38,.16);color:var(--red);border-color:rgba(220,38,38,.35)}
-.pill.a{background:rgba(217,119,6,.16);color:var(--amb);border-color:rgba(217,119,6,.35)}
-.pill.b{background:rgba(59,130,246,.16);color:var(--pri);border-color:rgba(59,130,246,.35)}
+.pill.g{background:var(--grn-light);color:var(--grn);border-color:rgba(21,128,61,.3)}
+.pill.r{background:var(--red-light);color:var(--red);border-color:rgba(185,28,28,.3)}
+.pill.a{background:var(--amb-light);color:var(--amb);border-color:rgba(180,83,9,.3)}
+.pill.b{background:var(--pri-light);color:var(--pri);border-color:var(--bd-focus)}
 table{width:100%;border-collapse:collapse}
-td,th{text-align:left;padding:12px 10px;border-bottom:1px solid var(--bd2);font-size:13.5px;vertical-align:middle}
-th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);font-weight:600}
-tr:last-child td{border-bottom:0}
-code{background:var(--glass2);border:1px solid var(--bd);padding:2px 7px;border-radius:7px;word-break:break-all;font-size:12.5px}
+td,th{text-align:left;padding:12px 12px;border-bottom:1px solid var(--bd);font-size:13.5px;vertical-align:middle}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);font-weight:600;background:var(--surface-sub)}
+tr:hover td{background:var(--surface-sub)}
+code{background:var(--surface-sub);border:1px solid var(--bd);padding:2px 6px;border-radius:6px;word-break:break-all;font-size:12.5px;color:var(--pri)}
 .actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.mob-menu-btn{display:none;padding:6px 10px;font-size:13px;background:var(--surface-sub);color:var(--fg);border:1px solid var(--bd);border-radius:6px;cursor:pointer}
+@media(max-width:860px){
+  .mob-menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .sidebar{display:none;position:fixed;left:0;top:0;bottom:0;z-index:100;box-shadow:var(--sh-lg)}
+  .sidebar.open{display:flex}
+  .topbar{padding:0 14px}
+  .content-body{padding:16px}
+}
 </style>"""
 
 JS_COMMON = """
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+window.addEventListener('DOMContentLoaded',()=>{
+  const sb=document.querySelector('.sidebar'),tb=document.querySelector('.topbar');
+  if(sb&&tb){
+    const btn=document.createElement('button');
+    btn.type='button';btn.className='mob-menu-btn';btn.textContent='Menu';
+    btn.onclick=()=>sb.classList.toggle('open');
+    tb.insertBefore(btn,tb.firstChild);
+    document.addEventListener('click',e=>{if(sb.classList.contains('open')&&!sb.contains(e.target)&&e.target!==btn)sb.classList.remove('open')});
+  }
+});
 async function api(path,opt={}){
   const o={credentials:'same-origin',...opt,headers:{...(opt.body?{'Content-Type':'application/json'}:{}),...(opt.headers||{})}};
   if(opt.body&&typeof opt.body!=='string')o.body=JSON.stringify(opt.body);
@@ -122,31 +179,64 @@ async function copyText(txt,btn){
   try{await navigator.clipboard.writeText(txt);if(btn){const old=btn.textContent;btn.textContent='Copied!';setTimeout(()=>btn.textContent=old,1500)}}
   catch(e){prompt('Copy this:',txt)}
 }
+function isCompleted(m){
+  if(m.cancelled || m.ended_utc) return true;
+  if(m.active_roles&&m.active_roles.length) return false;
+  const now=Date.now(), st=new Date(m.start_utc).getTime(), en=st+(m.duration_min+60)*60000;
+  return now>en;
+}
 function statusBadge(m){
   if(m.cancelled) return '<span class="pill r">Cancelled</span>';
+  if(m.ended_utc) return '<span class="pill">Completed</span>';
   const now=Date.now(), st=new Date(m.start_utc).getTime(), en=st+(m.duration_min+60)*60000, early=st-15*60000;
-  if(m.active_roles&&m.active_roles.length) return '<span class="pill g">&#9679; Live ('+esc(m.active_roles.join(', '))+')</span>';
+  if(m.active_roles&&m.active_roles.length) return '<span class="pill g">Live ('+esc(m.active_roles.join(', '))+')</span>';
   if(now>=early && now<=en) return '<span class="pill b">Ready to join</span>';
   if(now<early) return '<span class="pill a">Upcoming</span>';
   return '<span class="pill">Ended</span>';
 }
 """
 
-LOGIN = f"""<!doctype html><html lang="en"><head><title>Sign in - ProofyX VerifyOps</title>{STYLE}</head><body>
-<div class="wrap" style="max-width:440px;margin-top:8vh">
- <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:18px;font-weight:700;font-size:17px">
-  <span class="brand-dot"></span> ProofyX VerifyOps
+LOGIN = f"""<!doctype html><html lang="en"><head><title>Sign in - ProofyX VerifyOps</title>{STYLE}</head><body style="background:var(--bg) url('/login-bg.jpg') center/cover no-repeat fixed;display:flex;align-items:center;justify-content:center;min-height:100vh">
+<div style="width:100%;max-width:420px;padding:20px">
+ <div style="text-align:center;margin-bottom:24px">
+  <div style="display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px">{LOGO_SVG}</div>
+  <div style="font-size:20px;font-weight:700;color:var(--fg);letter-spacing:-.02em">ProofyX VerifyOps</div>
+  <p class="mut" style="font-size:13px;margin:4px 0 0">Enterprise Candidate Evaluation Portal</p>
  </div>
- <div class="card">
-  <h1>Interview portal</h1>
-  <p class="mut" id="sub">HR and candidates sign in here.</p>
-  <div id="joinHint" class="notice" hidden>You are signing in to join a live interview room.</div>
+ <div class="card" style="box-shadow:var(--sh-lg);border-color:var(--bd)">
+  <h1 style="font-size:18px;margin-bottom:4px">Account Sign In</h1>
+  <p class="mut" style="font-size:13px;margin:0 0 14px">Access your verified interview session.</p>
+  <div id="joinHint" class="notice" hidden style="margin-top:0;margin-bottom:14px">You are signing in to join your scheduled interview call.</div>
   <form id="f">
-   <label for="e">Email</label><input id="e" type="email" autocomplete="username" placeholder="you@company.com" required>
-   <label for="p">Password</label><input id="p" type="password" autocomplete="current-password" placeholder="Enter your password" required>
-   <div id="np" hidden><label for="n">Choose a new password (10+ characters)</label><input id="n" type="password" autocomplete="new-password" minlength="10" placeholder="At least 10 characters"></div>
+   <label for="e">Work or Candidate Email</label>
+   <input id="e" type="email" autocomplete="username" placeholder="you@company.com" required>
+   <label for="p">Access Password</label>
+   <input id="p" type="password" autocomplete="current-password" placeholder="Enter assigned password" required>
+   <div id="np" hidden>
+    <label for="n">Create New Password (min 10 characters)</label>
+    <input id="n" type="password" autocomplete="new-password" minlength="10" placeholder="Set a secure password">
+   </div>
    <p id="m" class="err" role="alert"></p>
-   <button id="b" style="width:100%;margin-top:14px">Sign in</button>
+   <button id="b" style="width:100%;margin-top:16px;padding:11px">Sign In to Workspace</button>
+  </form>
+  <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--bd);text-align:center">
+   <button type="button" id="toggleRegBtn" class="sec sm" style="width:100%">Create New HR Account</button>
+  </div>
+  <form id="rf" hidden style="margin-top:14px">
+   <h2 style="font-size:16px;margin-bottom:4px">New HR Registration</h2>
+   <p class="mut" style="font-size:12.5px;margin:0 0 10px">Submit your details and company proof for admin approval.</p>
+   <label for="rn">Full Name</label>
+   <input id="rn" placeholder="e.g. Priya Sharma" required>
+   <label for="rc">Company Name</label>
+   <input id="rc" placeholder="e.g. Acme Corp" required>
+   <label for="re">Company Email ID</label>
+   <input id="re" type="email" placeholder="hr@company.com" required>
+   <label for="rp">Password (min 6 characters)</label>
+   <input id="rp" type="password" minlength="6" placeholder="Create password" required>
+   <label for="rproof">Company Proof Document (ID / Offer / Letterhead - PDF, JPG, PNG)</label>
+   <input id="rproof" type="file" accept=".pdf,image/*" required>
+   <p id="rm" class="err" role="alert"></p>
+   <button id="rb" type="submit" disabled style="width:100%;margin-top:14px;padding:11px">Submit HR Request</button>
   </form>
  </div>
 </div>
@@ -155,6 +245,42 @@ const next=new URLSearchParams(location.search).get('next');
 const safeNext=next&&next.startsWith('/')&&!next.startsWith('//')?next:null;
 if(safeNext&&safeNext.startsWith('/meet/')){{$('joinHint').hidden=false}}
 let stage='login';
+$('toggleRegBtn').onclick=()=>{{
+ const showReg=$('rf').hidden;
+ $('f').hidden=showReg;
+ $('rf').hidden=!showReg;
+ $('toggleRegBtn').textContent=showReg?'Back to Sign In':'Create New HR Account';
+}};
+function checkRegReady(){{
+ const ok=$('rn').value.trim()&&$('rc').value.trim()&&$('re').value.trim()&&$('rp').value.length>=6&&$('rproof').files.length>0;
+ $('rb').disabled=!ok;
+}}
+['rn','rc','re','rp','rproof'].forEach(id=>{{
+ $(id).addEventListener('input',checkRegReady);
+ $(id).addEventListener('change',checkRegReady);
+}});
+$('rf').addEventListener('submit',async ev=>{{
+ ev.preventDefault();$('rm').textContent='';$('rb').disabled=true;
+ try{{
+  const fd=new FormData();
+  fd.set('name',$('rn').value.trim());
+  fd.set('company',$('rc').value.trim());
+  fd.set('email',$('re').value.trim());
+  fd.set('password',$('rp').value);
+  fd.set('proof',$('rproof').files[0]);
+  const r=await fetch('/api/hr-register',{{method:'POST',body:fd}});
+  const d=await r.json();
+  if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));
+  $('rm').className='ok';
+  $('rm').textContent=d.message||'Submitted! Please wait for admin approval email.';
+  $('rf').reset();
+  checkRegReady();
+ }}catch(e){{
+  $('rm').className='err';
+  $('rm').textContent=e.message;
+  checkRegReady();
+ }}
+}});
 $('f').addEventListener('submit',async ev=>{{ev.preventDefault();$('m').textContent='';$('b').disabled=true;
  try{{
   if(stage==='login'){{
@@ -168,55 +294,78 @@ $('f').addEventListener('submit',async ev=>{{ev.preventDefault();$('m').textCont
  }}catch(e){{$('m').className='err';$('m').textContent=e.message}}finally{{$('b').disabled=false}}}});
 </script></body></html>"""
 
-HR = f"""<!doctype html><html lang="en"><head><title>HR Dashboard - ProofyX VerifyOps</title>{STYLE}</head><body>
-<div class="nav"><div class="nav-in">
- <div class="brand"><span class="brand-dot"></span> ProofyX VerifyOps <span class="pill b">HR</span></div>
- <div class="nav-links">
-  <a class="nav-link" href="/verify">ML Gate</a>
-  <a class="nav-link" href="/review">Review Queue</a>
-  <a class="nav-link" href="/docs" target="_blank">API Docs</a>
-  <span class="mut" id="meName"></span>
-  <button class="sec sm" onclick="logout()">Sign out</button>
- </div>
-</div></div>
-<div class="wrap">
- <div style="margin-bottom:18px"><h1>Interview Operations</h1><p class="mut">Schedule interviews or launch an instant real-time session.</p></div>
- <div class="kpis">
-  <div class="kpi"><div class="mut">Active / Live Now</div><div class="v" id="kLive">0</div></div>
-  <div class="kpi"><div class="mut">Upcoming</div><div class="v" id="kUp">0</div></div>
-  <div class="kpi"><div class="mut">Total Scheduled</div><div class="v" id="kTot">0</div></div>
- </div>
- <div class="card">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px">
-   <h2 style="margin:0">Create Meeting</h2>
-   <label style="display:inline-flex;align-items:center;gap:8px;margin:0;text-transform:none;font-size:13px;color:var(--fg);cursor:pointer">
-    <input id="nowToggle" type="checkbox" checked style="width:auto"> Start immediately (real-time)
-   </label>
-  </div>
-  <form id="f">
-   <div class="row">
-    <div><label for="t">Interview Title</label><input id="t" required maxlength="120" placeholder="Backend Engineer — Round 1"></div>
-    <div><label for="dt">Date &amp; Time (local)</label><input id="dt" type="datetime-local" required></div>
+HR = f"""<!doctype html><html lang="en"><head><title>HR Operations - ProofyX VerifyOps</title>{STYLE}</head><body>
+<div class="app-layout">
+ {render_sidebar(active_page="hr")}
+
+ <div class="main-content">
+  <header class="topbar">
+   <div style="display:flex;align-items:center;gap:12px">
+    <h2 style="margin:0;font-size:15px;color:var(--fg)">Interview Dashboard</h2>
+    <span class="pill b">HR Mode</span>
    </div>
-   <div class="row">
-    <div><label for="cn">Candidate Name</label><input id="cn" required maxlength="120" placeholder="Ravi Kumar"></div>
-    <div><label for="ce">Candidate Email</label><input id="ce" type="email" required placeholder="ravi@example.com"></div>
+   <div style="display:flex;align-items:center;gap:10px">
+    <span id="tunnelStatusPill" class="pill g" style="display:none">&#9679; Live Tunnel</span>
+    <button class="sec sm" onclick="load()">&#8635; Refresh</button>
    </div>
-   <div class="row" style="align-items:end">
-    <div><label for="du">Duration</label><select id="du"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option><option value="90">90 minutes</option></select></div>
-    <div><button id="createBtn" style="width:100%">Create meeting &amp; invite link</button></div>
+  </header>
+
+  <main class="content-body">
+   <div id="tunnelBanner" class="card" style="display:none;background:var(--pri-light);border-color:var(--bd-focus);padding:12px 16px;margin-bottom:16px;font-size:13px">
+    <span style="font-weight:600;color:var(--pri)">Public Access URL:</span> <code id="activeTunnelLink"></code>
    </div>
-   <div id="m" role="alert"></div>
-  </form>
- </div>
- <div class="card">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-   <h2 style="margin:0">Meetings</h2>
-   <span class="mut">Auto-updates every 10s</span>
-  </div>
-  <div style="overflow-x:auto">
-   <table><thead><tr><th>When</th><th>Candidate</th><th>Title</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead><tbody id="l"></tbody></table>
-  </div>
+
+   <div style="margin-bottom:20px">
+    <h1 style="font-size:22px">Interview Operations</h1>
+    <p class="mut" style="margin:4px 0 0">Schedule verified proctored meetings or launch instant evaluation rooms.</p>
+   </div>
+
+   <div class="kpis">
+    <div class="kpi"><div class="mut">Live Active Sessions</div><div class="v" id="kLive">0</div></div>
+    <div class="kpi"><div class="mut">Upcoming Scheduled</div><div class="v" id="kUp">0</div></div>
+    <div class="kpi"><div class="mut">Total Meetings</div><div class="v" id="kTot">0</div></div>
+   </div>
+
+   <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;border-bottom:1px solid var(--bd);padding-bottom:12px">
+     <div>
+      <h2 style="margin:0;font-size:15px">Schedule New Interview</h2>
+      <div class="mut" style="font-size:12.5px">Sends automated email invitations with single-session credentials.</div>
+     </div>
+     <label style="display:inline-flex;align-items:center;gap:8px;margin:0;text-transform:none;font-size:13px;color:var(--fg);cursor:pointer">
+      <input id="nowToggle" type="checkbox" checked style="width:auto"> Start immediately
+     </label>
+    </div>
+    <form id="f">
+     <div class="row">
+      <div><label for="t">Interview Title</label><input id="t" required maxlength="120" placeholder="e.g. Senior Backend Engineer — Round 1"></div>
+      <div><label for="dt">Date &amp; Time (Local)</label><input id="dt" type="datetime-local" required></div>
+     </div>
+     <div class="row">
+      <div><label for="cn">Candidate Full Name</label><input id="cn" required maxlength="120" placeholder="e.g. Ravi Kumar"></div>
+      <div><label for="ce">Candidate Email</label><input id="ce" type="email" required placeholder="ravi@example.com"></div>
+     </div>
+     <div class="row" style="align-items:end;margin-top:4px">
+      <div><label for="du">Scheduled Duration</label><select id="du"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option><option value="90">90 minutes</option></select></div>
+      <div><button id="createBtn" style="width:100%">Create Meeting &amp; Dispatch Invite</button></div>
+     </div>
+     <div id="m" role="alert"></div>
+    </form>
+   </div>
+
+   <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+     <div>
+      <h2 style="margin:0;font-size:15px">Interview Call Registry</h2>
+      <div class="mut" style="font-size:12.5px">Track real-time call states, active participants, and access links.</div>
+     </div>
+     <span class="mut" style="font-size:12px">&#9679; Auto-updates every 10s</span>
+    </div>
+    <div style="overflow-x:auto;border:1px solid var(--bd);border-radius:8px">
+     <table><thead><tr><th>Schedule</th><th>Candidate</th><th>Position</th><th>Status</th><th style="text-align:right">Management</th></tr></thead><tbody id="l"></tbody></table>
+    </div>
+   </div>
+  </main>
  </div>
 </div>
 <script>{JS_COMMON}
@@ -226,27 +375,36 @@ function setLocalNow(){{
 }}
 setLocalNow();
 $('nowToggle').addEventListener('change',()=>{{if($('nowToggle').checked)setLocalNow()}});
-(async()=>{{try{{const u=await api('/api/me');$('meName').textContent=u.name}}catch(e){{}}}})();
+(async()=>{{
+ try{{
+  const u=await api('/api/me');
+  $('meName').textContent=u.name;
+  if(location.hostname.includes('trycloudflare.com')){{
+   $('tunnelBanner').style.display='block';
+   $('activeTunnelLink').textContent=location.origin;
+  }}
+ }}catch(e){{}}
+}})();
 
 async function load(){{
  try{{
-  const ms=await api('/api/meetings');
+  const allMs=await api('/api/meetings');
+  const ms=allMs.filter(m=>!isCompleted(m));
   const now=Date.now();
   let live=0,up=0;
   ms.forEach(m=>{{
-   if(m.cancelled)return;
    const st=new Date(m.start_utc).getTime(),en=st+(m.duration_min+60)*60000,early=st-15*60000;
    if((m.active_roles&&m.active_roles.length)||(now>=early&&now<=en))live++;
    else if(now<early)up++;
   }});
-  $('kLive').textContent=live;$('kUp').textContent=up;$('kTot').textContent=ms.length;
+  $('kLive').textContent=live;$('kUp').textContent=up;$('kTot').textContent=allMs.length;
   $('l').innerHTML=ms.map(m=>`<tr>
    <td><strong>${{esc(fmt(m.start_utc))}}</strong><div class="mut">${{m.duration_min}} min</div></td>
    <td><strong>${{esc(m.candidate_name)}}</strong><div class="mut">${{esc(m.candidate_email)}}</div></td>
    <td>${{esc(m.title)}}</td>
    <td>${{statusBadge(m)}}</td>
-   <td><div class="actions">${{m.cancelled?'':`<button class="sm" data-join="${{esc(m.id)}}">Join Room</button><button class="sec sm" data-copy="${{esc(m.link)}}">Copy Link</button><button class="sec sm red" data-cancel="${{esc(m.id)}}" style="border-color:transparent">Cancel</button>`}}</div></td>
-  </tr>`).join('')||'<tr><td colspan=5 class="mut">No meetings yet. Create one above.</td></tr>';
+   <td><div class="actions"><button class="sm" data-join="${{esc(m.id)}}">Join Now</button><button class="sec sm" data-copy="${{esc(m.link)}}">Copy Link</button><button class="sec sm red" data-cancel="${{esc(m.id)}}" style="border-color:transparent">Cancel</button></div></td>
+  </tr>`).join('')||'<tr><td colspan=5 class="mut">No active or upcoming interviews. Completed calls are in <a href="/history" style="color:var(--pri);text-decoration:underline">Call History</a>.</td></tr>';
  }}catch(e){{if(e.status===401)location='/login';else $('l').innerHTML='<tr><td colspan=5 class="err">'+esc(e.message)+'</td></tr>'}}}}
 
 $('l').addEventListener('click',async ev=>{{const b=ev.target.closest('button');if(!b)return;
@@ -276,20 +434,88 @@ $('f').addEventListener('submit',async ev=>{{ev.preventDefault();const m=$('m');
 load();setInterval(load,10000);
 </script></body></html>"""
 
+HISTORY = f"""<!doctype html><html lang="en"><head><title>Call History - ProofyX VerifyOps</title>{STYLE}</head><body>
+<div class="app-layout">
+ {render_sidebar(active_page="history")}
+
+ <div class="main-content">
+  <header class="topbar">
+   <div>
+    <h1 style="margin:0;font-size:17px">Interview Call History</h1>
+    <div class="mut" style="font-size:12px">Completed, ended, and cancelled interview sessions</div>
+   </div>
+   <div style="display:flex;align-items:center;gap:12px">
+    <a href="/hr" class="pill b" style="cursor:pointer">&#8592; Active Sessions</a>
+   </div>
+  </header>
+
+  <main class="content-body">
+   <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+     <div>
+      <h2 style="margin:0;font-size:15px">Completed &amp; Archived Calls</h2>
+      <div class="mut" style="font-size:12.5px">Historical record of finished, expired, or cancelled candidate interviews.</div>
+     </div>
+     <span id="hCount" class="pill">0 archived</span>
+    </div>
+    <div style="overflow-x:auto;border:1px solid var(--bd);border-radius:8px">
+     <table><thead><tr><th>Schedule</th><th>Candidate</th><th>Position</th><th>Final Status</th></tr></thead><tbody id="hl"></tbody></table>
+    </div>
+   </div>
+  </main>
+ </div>
+</div>
+<script>{JS_COMMON}
+(async()=>{{
+ try{{
+  const u=await api('/api/me');
+  $('meName').textContent=u.name;
+ }}catch(e){{}}
+}})();
+
+async function loadHistory(){{
+ try{{
+  const allMs=await api('/api/meetings');
+  const hist=allMs.filter(m=>isCompleted(m));
+  $('hCount').textContent=hist.length+' archived';
+  $('hl').innerHTML=hist.map(m=>`<tr>
+   <td><strong>${{esc(fmt(m.start_utc))}}</strong><div class="mut">${{m.duration_min}} min</div></td>
+   <td><strong>${{esc(m.candidate_name)}}</strong><div class="mut">${{esc(m.candidate_email)}}</div></td>
+   <td>${{esc(m.title)}}</td>
+   <td>${{statusBadge(m)}}</td>
+  </tr>`).join('')||'<tr><td colspan=4 class="mut">No completed or cancelled interviews yet.</td></tr>';
+ }}catch(e){{if(e.status===401)location='/login';else $('hl').innerHTML='<tr><td colspan=4 class="err">'+esc(e.message)+'</td></tr>'}}
+}}
+loadHistory();
+</script></body></html>"""
+
 MY = f"""<!doctype html><html lang="en"><head><title>My Interviews - ProofyX VerifyOps</title>{STYLE}</head><body>
-<div class="nav"><div class="nav-in">
- <div class="brand"><span class="brand-dot"></span> ProofyX VerifyOps <span class="pill">Candidate</span></div>
- <div class="nav-links">
+<header class="topbar">
+ <div style="display:flex;align-items:center;gap:12px">
+  {LOGO_SVG}
+  <span style="font-weight:700;font-size:16px;color:var(--fg)">ProofyX VerifyOps</span>
+  <span class="pill">Candidate</span>
+ </div>
+ <div style="display:flex;align-items:center;gap:12px">
   <span class="mut" id="meName"></span>
   <button class="sec sm" onclick="logout()">Sign out</button>
  </div>
-</div></div>
+</header>
 <div class="wrap" style="max-width:820px">
  <div style="margin-bottom:18px"><h1>My interviews</h1><p class="mut">Your scheduled and live interview sessions.</p></div>
  <div id="list"></div>
 </div>
 <script>{JS_COMMON}
-(async()=>{{try{{const u=await api('/api/me');$('meName').textContent=u.name}}catch(e){{}}}})();
+(async()=>{{
+ try{{
+  const u=await api('/api/me');
+  $('meName').textContent=u.name;
+  if(location.hostname.includes('trycloudflare.com')){{
+   $('tunnelBanner').style.display='block';
+   $('activeTunnelLink').textContent=location.origin;
+  }}
+ }}catch(e){{}}
+}})();
 async function load(){{
  try{{
   const ms=(await api('/api/meetings')).filter(m=>!m.cancelled);
@@ -307,42 +533,125 @@ async function load(){{
 load();setInterval(load,10000);
 </script></body></html>"""
 
+HISTORY = f"""<!doctype html><html lang="en"><head><title>Call History - ProofyX VerifyOps</title>{STYLE}</head><body>
+<div class="app-layout">
+ {render_sidebar(active_page="history")}
+
+ <div class="main-content">
+  <header class="topbar">
+   <div>
+    <h1 style="margin:0;font-size:17px">Interview Call History</h1>
+    <div class="mut" style="font-size:12px">Completed, ended, and cancelled interview sessions</div>
+   </div>
+   <div style="display:flex;align-items:center;gap:12px">
+    <a href="/hr" class="pill b" style="cursor:pointer">&#8592; Active Sessions</a>
+   </div>
+  </header>
+
+  <main class="content-body">
+   <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+     <div>
+      <h2 style="margin:0;font-size:15px">Completed &amp; Archived Calls</h2>
+      <div class="mut" style="font-size:12.5px">Historical record of finished, expired, or cancelled candidate interviews.</div>
+     </div>
+     <span id="hCount" class="pill">0 archived</span>
+    </div>
+    <div style="overflow-x:auto;border:1px solid var(--bd);border-radius:8px">
+     <table><thead><tr><th>Schedule</th><th>Candidate</th><th>Position</th><th>Final Status</th></tr></thead><tbody id="hl"></tbody></table>
+    </div>
+   </div>
+  </main>
+ </div>
+</div>
+<script>{JS_COMMON}
+(async()=>{{
+ try{{
+  const u=await api('/api/me');
+  $('meName').textContent=u.name;
+ }}catch(e){{}}
+}})();
+
+async function loadHistory(){{
+ try{{
+  const allMs=await api('/api/meetings');
+  const hist=allMs.filter(m=>isCompleted(m));
+  $('hCount').textContent=hist.length+' archived';
+  $('hl').innerHTML=hist.map(m=>`<tr>
+   <td><strong>${{esc(fmt(m.start_utc))}}</strong><div class="mut">${{m.duration_min}} min</div></td>
+   <td><strong>${{esc(m.candidate_name)}}</strong><div class="mut">${{esc(m.candidate_email)}}</div></td>
+   <td>${{esc(m.title)}}</td>
+   <td>${{statusBadge(m)}}</td>
+  </tr>`).join('')||'<tr><td colspan=4 class="mut">No completed or cancelled interviews yet.</td></tr>';
+ }}catch(e){{if(e.status===401)location='/login';else $('hl').innerHTML='<tr><td colspan=4 class="err">'+esc(e.message)+'</td></tr>'}}
+}}
+loadHistory();
+</script></body></html>"""
+
 ROOM = f"""<!doctype html><html lang="en"><head><title>Interview Room - ProofyX VerifyOps</title>{STYLE}
 <style>
 .room-grid{{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}}
 @media(max-width:960px){{.room-grid{{grid-template-columns:1fr}}}}
-.stage{{background:rgba(2,6,23,.85);border-radius:18px;overflow:hidden;border:1px solid var(--bd);position:relative;box-shadow:var(--sh)}}
+.stage{{background:#0f172a;border-radius:12px;overflow:hidden;border:1px solid var(--bd);position:relative;box-shadow:var(--sh)}}
 video{{width:100%;background:transparent;display:block;aspect-ratio:16/9;object-fit:contain}}
-.cam-box{{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--bd);background:rgba(2,6,23,.85);margin-bottom:10px;box-shadow:var(--sh)}}
+.cam-box{{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--bd);background:#0f172a;margin-bottom:10px;box-shadow:var(--sh)}}
 .cam-box video{{aspect-ratio:16/10;object-fit:cover}}
 .cam-box canvas{{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}}
-.proctor-alert{{background:rgba(220,38,38,.18);border:2px solid var(--red);border-radius:12px;padding:10px 12px;color:#fecaca;font-weight:700;font-size:13px;margin-bottom:10px;display:none}}
-@media (prefers-color-scheme:light){{.proctor-alert{{color:#991b1b}}}}
-.p-row{{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--bd2);font-size:13px}}
+.proctor-alert{{background:var(--red-light);border:1px solid var(--red);border-radius:8px;padding:10px 12px;color:var(--red);font-weight:600;font-size:13px;margin-bottom:10px;display:none}}
+.p-row{{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--bd);font-size:13px}}
 .p-row:last-child{{border-bottom:0}}
 .lbl{{font-size:12px;font-weight:600;color:var(--mut);margin-bottom:4px;display:flex;justify-content:space-between}}
-.banner{{position:sticky;top:0;z-index:30;padding:10px 16px;background:rgba(220,38,38,.9);backdrop-filter:blur(12px);color:#fff;font-weight:600;text-align:center;display:none;font-size:13.5px}}
-.controls{{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:14px;background:var(--glass);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border:1px solid var(--bd);border-radius:16px;margin-top:14px;box-shadow:var(--sh)}}
-.feed{{height:220px;overflow-y:auto;background:var(--glass2);border:1px solid var(--bd);border-radius:12px;padding:10px;font-size:12.5px;display:flex;flex-direction:column;gap:6px}}
+.banner{{position:sticky;top:0;z-index:30;padding:10px 16px;background:var(--red);color:#fff;font-weight:600;text-align:center;display:none;font-size:13.5px}}
+.controls{{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:14px;background:var(--surface);border:1px solid var(--bd);border-radius:12px;margin-top:14px;box-shadow:var(--sh)}}
+.feed{{height:220px;overflow-y:auto;background:var(--surface);border:1px solid var(--bd);border-radius:8px;padding:10px;font-size:12.5px;display:flex;flex-direction:column;gap:6px}}
 .msg-sys{{color:var(--mut)}}
 .msg-alert{{color:var(--red);font-weight:600}}
-.msg-chat{{background:var(--glass);border:1px solid var(--bd);padding:7px 10px;border-radius:10px}}
+.msg-chat{{background:var(--surface-sub);border:1px solid var(--bd);padding:7px 10px;border-radius:8px}}
 .chat-row{{display:flex;gap:6px;margin-top:8px}}
 ul.consent li{{margin:8px 0}}
+.inapp-modal{{position:fixed;inset:0;background:rgba(15,23,42,.65);backdrop-filter:blur(4px);z-index:99;display:none;flex-direction:column;padding:16px}}
+.inapp-modal[open]{{display:flex}}
+.inapp-win{{display:flex;flex-direction:column;width:100%;height:100%;background:var(--surface);border:1px solid var(--bd);border-radius:12px;overflow:hidden;box-shadow:var(--sh-lg)}}
+.inapp-bar{{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--surface-sub);border-bottom:1px solid var(--bd);gap:10px}}
+.inapp-url{{flex:1;background:var(--surface);border:1px solid var(--bd);border-radius:6px;padding:6px 12px;font-size:12.5px;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+.lockout-overlay{{position:fixed;inset:0;background:rgba(185,28,28,.95);z-index:99999;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}}
 </style></head><body>
-<div id="banner" class="banner" role="status">&#9679; Your entire screen is being shared live with the interviewer</div>
-<div class="nav"><div class="nav-in">
- <div class="brand"><span class="brand-dot"></span> <span id="title">Interview Room</span></div>
- <div class="nav-links">
+<div id="lockoutModal" class="lockout-overlay" role="alert">
+ <h1 style="font-size:24px;margin-bottom:8px;color:#fff">PROCTORING VIOLATION DETECTED</h1>
+ <p style="max-width:540px;font-size:15px;line-height:1.5;margin-bottom:18px">
+  You navigated away from the interview room, switched tabs, or opened unauthorized background windows.
+  The interview session requires you to stay exclusively on this interview screen.
+ </p>
+ <button id="lockoutAckBtn" style="background:#fff;color:#b91c1c;font-weight:700;font-size:14px;padding:10px 24px">I have closed other windows - Return to Interview</button>
+</div>
+<div id="browserModal" class="inapp-modal" hidden>
+ <div class="inapp-win">
+  <div class="inapp-bar">
+   <div style="font-weight:600;font-size:13.5px;display:flex;align-items:center;gap:8px">
+    <span>In-App Secure Browser</span>
+    <span class="pill g" style="font-size:11px">Verified Sandboxed</span>
+   </div>
+   <div id="inappUrlText" class="inapp-url"></div>
+   <button class="sec sm" onclick="closeInAppBrowser()">Close Window</button>
+  </div>
+  <iframe id="inappFrame" style="flex:1;width:100%;border:none;background:#fff" sandbox="allow-scripts allow-forms allow-same-origin allow-modals"></iframe>
+ </div>
+</div>
+<div id="banner" class="banner" role="status">Your entire screen is being shared live with the interviewer</div>
+<header class="topbar">
+ <div style="display:flex;align-items:center;gap:12px">
+  {LOGO_SVG}
+  <span id="title" style="font-weight:700;font-size:16px;color:var(--fg)">Interview Room</span>
+ </div>
+ <div style="display:flex;align-items:center;gap:12px">
   <span id="st" class="pill">connecting</span>
   <button class="sec sm" onclick="leave()">Leave</button>
  </div>
-</div></div>
+</header>
 <div class="wrap">
- <div id="err" class="err" role="alert" style="margin-bottom:12px"></div>
+ <div id="err" class="err" role="alert" style="max-width:680px;margin:0 auto 12px"></div>
 
  <div id="desktopOnly" class="card" style="max-width:560px;margin:28px auto;text-align:center" hidden>
-  <div style="font-size:38px;margin-bottom:8px">&#128187;</div>
   <h1>Laptop or Desktop Required</h1>
   <p class="mut" style="font-size:14px;margin:10px 0 18px">
    This interview requires live camera, microphone, and <b>entire-screen sharing</b>, which are not supported on mobile phones or in-app browsers.
@@ -405,13 +714,12 @@ ul.consent li{{margin:8px 0}}
     </div>
     <div id="proctorCard" class="card" style="padding:12px 14px;margin-bottom:10px" hidden>
      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin-bottom:6px">Live Proctoring &amp; Accuracy</div>
+     <div class="p-row"><span>Face ML (Anti-Deepfake)</span><span id="pFaceML" class="pill">--</span></div>
      <div class="p-row"><span>Eye Tracking</span><span id="pEye" class="pill">--</span></div>
      <div class="p-row"><span>Voice Activity</span><span id="pVoice" class="pill">--</span></div>
      <div class="p-row"><span>External Display / Mobile</span><span id="pDev" class="pill g">Clear</span></div>
     </div>
-    <div class="lbl"><span>You (Local Preview)</span></div>
-    <div class="cam-box"><video id="self" autoplay playsinline muted style="transform:scaleX(-1)"></video><canvas id="selfOverlay" style="transform:scaleX(-1)"></canvas></div>
-    <div class="card" style="padding:14px;margin-bottom:0">
+    <div class="card" style="padding:14px;margin-bottom:10px">
      <h2 style="font-size:14px;margin-bottom:8px">Live Chat &amp; Activity</h2>
      <div id="log" class="feed"></div>
      <form id="chatForm" class="chat-row">
@@ -419,6 +727,8 @@ ul.consent li{{margin:8px 0}}
       <button class="sm" type="submit">Send</button>
      </form>
     </div>
+    <div class="lbl"><span>You (Local Preview)</span></div>
+    <div class="cam-box"><video id="self" autoplay playsinline muted style="transform:scaleX(-1)"></video><canvas id="selfOverlay" style="transform:scaleX(-1)"></canvas></div>
    </div>
   </div>
  </div>
@@ -454,6 +764,7 @@ function fail(m){{$('err').textContent=m;setSt('stopped','r')}}
  else{{
   $('room').hidden=false;$('mainlbl').textContent="Candidate's Screen";$('remoteCamWrap').hidden=false;$('proctorCard').hidden=false;
   $('mlBtn').hidden=false;$('permBtn').hidden=false;
+  ensureProctorAI();
   try{{const evs=await api('/api/meetings/'+mid+'/events');evs.slice(-15).forEach(e=>addFeed(e.name+(e.detail?' ('+e.detail+')':''),'msg-sys',e.created_utc))}}catch(e){{}}
   await start();
  }}
@@ -491,9 +802,9 @@ $('permBtn').addEventListener('click',()=>{{
   $('permBtn').className=searchAllowed?'':'sec';
   addFeed(searchAllowed?'You unlocked in-app search for candidate':'You locked in-app search for candidate','msg-sys');
 }});
-$('mlBtn').addEventListener('click',async()=>{{
-  const v=$('cam');if(!v||!v.videoWidth){{addFeed('Candidate camera not ready yet','msg-alert');return}}
-  $('mlBtn').disabled=true;
+async function runFaceMLCheck(manual=false){{
+  const v=$('cam');if(!v||!v.videoWidth){{if(manual)addFeed('Candidate camera not ready yet','msg-alert');return}}
+  if(manual)$('mlBtn').disabled=true;
   try{{
    const cv=document.createElement('canvas');cv.width=v.videoWidth;cv.height=v.videoHeight;
    cv.getContext('2d').drawImage(v,0,0);
@@ -502,16 +813,43 @@ $('mlBtn').addEventListener('click',async()=>{{
    const r=await fetch('/api/meetings/'+mid+'/verify-snapshot',{{method:'POST',credentials:'same-origin',body:fd}});
    const d=await r.json();if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));
    const pct=d.fake_prob!==null?Math.round(d.fake_prob*1000)/10:null;
+   if($('pFaceML')){{
+    if(pct!==null){{
+     $('pFaceML').textContent=pct>=50?`${{pct}}% Fake`:`${{Math.round((100-pct)*10)/10}}% Real`;
+     $('pFaceML').className='pill '+(pct>=50?'r':'g');
+    }}else{{
+     $('pFaceML').textContent='Offline';$('pFaceML').className='pill a';
+    }}
+   }}
    const msg=pct!==null?`Face ML: ${{pct}}% fake (${{pct>=50?'SUSPICIOUS':'authentic'}}) · ELA ${{d.ela_score}}`:'No ML model loaded';
-   addFeed(msg,pct!==null&&pct>=50?'msg-alert':'msg-sys');
-  }}catch(e){{addFeed('ML check failed: '+e.message,'msg-alert')}}finally{{$('mlBtn').disabled=false}}
-}});
+   if(manual||(pct!==null&&pct>=50)){{
+    addFeed(msg,pct!==null&&pct>=50?'msg-alert':'msg-sys');
+   }}
+  }}catch(e){{if(manual)addFeed('ML check failed: '+e.message,'msg-alert')}}finally{{if(manual)$('mlBtn').disabled=false}}
+}}
+$('mlBtn').addEventListener('click',()=>runFaceMLCheck(true));
+function openInAppBrowser(url){{
+  const m=$('browserModal'),fr=$('inappFrame'),ut=$('inappUrlText');
+  if(!m||!fr)return;
+  ut.textContent=url;
+  fr.src='/api/meet/proxy?url='+encodeURIComponent(url);
+  m.setAttribute('open','');
+  sendEvent('inapp_browser_opened',url.slice(0,100));
+}}
+function closeInAppBrowser(){{
+  const m=$('browserModal'),fr=$('inappFrame');
+  if(!m||!fr)return;
+  m.removeAttribute('open');
+  fr.src='about:blank';
+  sendEvent('inapp_browser_closed');
+}}
+
 $('searchForm').addEventListener('submit',async ev=>{{
   ev.preventDefault();const q=$('searchIn').value.trim();if(!q||!searchAllowed)return;
   $('searchGo').disabled=true;$('searchRes').innerHTML='<div class="mut">Searching...</div>';
   try{{
    const d=await api('/api/meet/search?q='+encodeURIComponent(q));
-   $('searchRes').innerHTML=(d.results||[]).length?d.results.map(x=>`<div class="msg-chat"><div style="font-weight:600">${{esc(x.title)}}</div><div class="mut" style="font-size:11.5px;word-break:break-all">${{esc(x.url)}}</div><div style="margin-top:3px">${{esc(x.snippet)}}</div></div>`).join(''):'<div class="mut">No results found.</div>';
+   $('searchRes').innerHTML=(d.results||[]).length?d.results.map(x=>`<div class="msg-chat" style="cursor:pointer" onclick="openInAppBrowser('${{esc(x.url)}}')"><div style="font-weight:600;color:var(--brand)">${{esc(x.title)}} &nearr;</div><div class="mut" style="font-size:11.5px;word-break:break-all">${{esc(x.url)}}</div><div style="margin-top:3px">${{esc(x.snippet)}}</div><div style="margin-top:4px;font-size:11px;color:#22d3ee;font-weight:600">&#9658; Click to open inside interview UI</div></div>`).join(''):'<div class="mut">No results found.</div>';
   }}catch(e){{$('searchRes').innerHTML='<div class="err">'+esc(e.message)+'</div>'}}finally{{$('searchGo').disabled=!searchAllowed}}
 }});
 
@@ -524,7 +862,7 @@ async function acquireScreen(){{
   if(surf&&surf!=='monitor'){{s.getTracks().forEach(x=>x.stop());sendEvent('screen_not_entire',surf);$('err').textContent='Please choose "Entire screen", not a window or tab, then try again.';continue}}
   if(screenStream)screenStream.getTracks().forEach(x=>x.stop());
   $('err').textContent='';screenStream=s;
-  t.addEventListener('ended',()=>{{sendEvent('screen_stopped');$('banner').textContent='Screen sharing stopped. Click "Re-share Entire Screen" to continue.';$('banner').style.display='block';setSt('screen stopped','r');$('shareBtn').hidden=false}});
+  t.addEventListener('ended',()=>{{sendEvent('screen_stopped');$('banner').textContent='Screen sharing stopped. Click "Re-share Entire Screen" to continue.';$('banner').style.display='block';setSt('screen stopped','r');$('shareBtn').hidden=false;if($('lockoutModal'))$('lockoutModal').style.display='flex'}});
   return;
  }}
  throw new Error('Entire-screen sharing is required to join.');
@@ -546,7 +884,32 @@ async function start(){{
  if(info.role==='candidate'){{
   $('consent').hidden=true;$('room').hidden=false;$('mainlbl').textContent=info.other;
   $('banner').style.display='block';$('shareBtn').hidden=false;$('searchCard').hidden=false;
-  document.addEventListener('visibilitychange',()=>{{if(!leaving)sendEvent(document.hidden?'tab_left':'tab_returned')}});
+  try{{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()}}catch(e){{}}
+
+  // Enforce closing / not switching to other tabs & windows
+  document.addEventListener('visibilitychange',()=>{{
+   if(leaving)return;
+   if(document.hidden){{
+    sendEvent('tab_left');
+    $('lockoutModal').style.display='flex';
+   }}else{{
+    sendEvent('tab_returned');
+   }}
+  }});
+  window.addEventListener('blur',()=>{{
+   if(!leaving&&(!$('browserModal')||!$('browserModal').hasAttribute('open'))){{
+    $('lockoutModal').style.display='flex';
+    sendEvent('window_defocused');
+   }}
+  }});
+  if($('lockoutAckBtn')){{
+   $('lockoutAckBtn').onclick=async()=>{{
+    $('lockoutModal').style.display='none';
+    try{{if(typeof closeInAppBrowser==='function')closeInAppBrowser()}}catch(e){{}}
+    try{{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()}}catch(e){{}}
+    window.focus();
+   }};
+  }}
  }}
  connect()
 }}
@@ -576,9 +939,13 @@ function connect(){{
    $('searchLockPill').className='pill '+(searchAllowed?'g':'a');
    addFeed(searchAllowed?'Interviewer enabled in-app search':'Interviewer locked in-app search','msg-sys');
   }}
+  else if(m.type==='meeting_ended'){{
+   alert(m.message||'This interview meeting has ended and the link has expired.');
+   leave();
+  }}
   else if(m.type==='event'&&info.role==='hr'){{
-   const map={{consent_given:'Candidate gave consent',screen_started:'Screen sharing started',screen_stopped:'Screen sharing STOPPED',screen_not_entire:'Candidate tried to share a window/tab, not the entire screen',camera_stopped:'Camera stopped',tab_left:'Candidate switched away from interview tab!',tab_returned:'Candidate returned to interview tab'}};
-   addFeed(map[m.name]||m.name,(m.name==='screen_stopped'||m.name==='screen_not_entire'||m.name==='tab_left')?'msg-alert':'msg-sys',m.at);
+   const map={{consent_given:'Candidate gave consent',screen_started:'Screen sharing started',screen_stopped:'Screen sharing STOPPED',screen_not_entire:'Candidate tried to share a window/tab, not the entire screen',camera_stopped:'Camera stopped',tab_left:'Candidate switched away from interview tab!',tab_returned:'Candidate returned to interview tab',window_defocused:'Candidate switched to background window/app!',inapp_browser_opened:'Candidate viewed website inside interview UI: '+m.detail,inapp_browser_closed:'Candidate closed in-app browser'}};
+   addFeed(map[m.name]||m.name,(m.name==='screen_stopped'||m.name==='screen_not_entire'||m.name==='tab_left'||m.name==='window_defocused')?'msg-alert':'msg-sys',m.at);
   }}
  }};
 }}
@@ -641,7 +1008,7 @@ function startVoiceMonitor(stream){{
   const AC=window.AudioContext||window.webkitAudioContext;
   if(!AC||!stream.getAudioTracks().length)return;
   const ctx=new AC(),src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser();
-  an.fftSize=512;src.connect(an);
+  an.fftSize=1024;an.smoothingTimeConstant=0.8;src.connect(an);
   const data=new Uint8Array(an.frequencyBinCount),sr=ctx.sampleRate;
   setInterval(()=>{{
    if(leaving)return;
@@ -649,19 +1016,19 @@ function startVoiceMonitor(stream){{
    let voiceE=0,totalE=0;
    for(let i=0;i<data.length;i++){{
     const hz=i*sr/an.fftSize,v=data[i];totalE+=v;
-    if(hz>=300&&hz<=3400)voiceE+=v;
+    if(hz>=120&&hz<=3800)voiceE+=v;
    }}
    const avg=totalE/data.length,ratio=totalE>0?Math.round((voiceE/totalE)*100):0;
    if($('pVoice')){{
-    if(avg<6){{$('pVoice').textContent='Silent (0%)';$('pVoice').className='pill'}}
-    else if(ratio>=45){{$('pVoice').textContent=`${{ratio}}% · User Voice`;$('pVoice').className='pill g'}}
-    else{{$('pVoice').textContent=`${{ratio}}% · Background Noise`;$('pVoice').className='pill a'}}
+    if(avg<5){{$('pVoice').textContent='Silent (0%)';$('pVoice').className='pill'}}
+    else if(ratio>=40){{$('pVoice').textContent=`${{ratio}}% · Candidate Speaking`;$('pVoice').className='pill g'}}
+    else{{$('pVoice').textContent=`${{ratio}}% · Background Sound`;$('pVoice').className='pill a'}}
    }}
-  }},500);
+  }},400);
  }}catch(e){{}}
 }}
 
-let proctorTimer=null;
+let proctorTimer=null,autoMlCounter=0;
 async function startProctorLoop(vid,cvs,isHr){{
  await ensureProctorAI();
  if(proctorTimer)clearInterval(proctorTimer);
@@ -670,6 +1037,11 @@ async function startProctorLoop(vid,cvs,isHr){{
   if(cvs.width!==vid.videoWidth){{cvs.width=vid.videoWidth;cvs.height=vid.videoHeight}}
   const ctx=cvs.getContext('2d');ctx.clearRect(0,0,cvs.width,cvs.height);
 
+  // Auto Face ML check every ~10s in background
+  if(isHr&&++autoMlCounter%20===0){{
+   runFaceMLCheck(false).catch(()=>{{}});
+  }}
+
   // 1. External Display / Mobile Phone detection -> RED box + accuracy %
   let devFound=null,persons=0;
   if(cocoModel){{
@@ -677,7 +1049,7 @@ async function startProctorLoop(vid,cvs,isHr){{
     const preds=await cocoModel.detect(vid);
     for(const p of preds){{
      if(p.class==='person'&&p.score>=0.45)persons++;
-     if((p.class==='cell phone'||p.class==='tv'||p.class==='remote')&&p.score>=0.38){{
+     if((p.class==='cell phone'||p.class==='tv'||p.class==='remote'||p.class==='laptop')&&p.score>=0.38){{
       const acc=Math.round(p.score*100);
       const [x,y,w,h]=p.bbox;
       ctx.strokeStyle='#ef4444';ctx.lineWidth=3;ctx.strokeRect(x,y,w,h);
@@ -719,22 +1091,41 @@ async function startProctorLoop(vid,cvs,isHr){{
      [468,473].forEach(idx=>{{if(lm[idx]){{ctx.beginPath();ctx.arc(lm[idx].x*cvs.width,lm[idx].y*cvs.height,3.5,0,Math.PI*2);ctx.fill()}}}});
      const bs=(res.faceBlendshapes&&res.faceBlendshapes[0]&&res.faceBlendshapes[0].categories)||[];
      const g=n=>(bs.find(c=>c.categoryName===n)||{{score:0}}).score;
-     const away=Math.max(g('eyeLookOutLeft'),g('eyeLookInLeft'),g('eyeLookOutRight'),g('eyeLookInRight'),g('eyeLookDownLeft'),g('eyeLookDownRight'));
-     const focus=Math.round(Math.max(0,Math.min(100,100-away*115)));
+     const away=Math.max(
+      g('eyeLookOutLeft')*1.1,
+      g('eyeLookInLeft')*1.1,
+      g('eyeLookOutRight')*1.1,
+      g('eyeLookInRight')*1.1,
+      g('eyeLookDownLeft')*0.9,
+      g('eyeLookDownRight')*0.9,
+      g('eyeLookUpLeft')*1.1,
+      g('eyeLookUpRight')*1.1
+     );
+     const focus=Math.round(Math.max(0,Math.min(100,100-away*100)));
      if($('pEye')){{
-      $('pEye').textContent=focus>=60?`${{focus}}% · Focused`:`${{focus}}% · Looking away`;
-      $('pEye').className='pill '+(focus>=60?'g':focus>=35?'a':'r');
+      $('pEye').textContent=focus>=55?`${{focus}}% · Focused`:`${{focus}}% · Looking away`;
+      $('pEye').className='pill '+(focus>=55?'g':focus>=35?'a':'r');
      }}
     }}else if($('pEye')){{
      $('pEye').textContent='0% · No face';$('pEye').className='pill r';
     }}
    }}catch(e){{}}
   }}
- }},750);
+ }},500);
 }}
 
-function leave(){{leaving=true;if(proctorTimer)clearInterval(proctorTimer);try{{ws&&ws.send(JSON.stringify({{type:'bye'}}))}}catch(e){{}}
- [local.cam,screenStream].forEach(s=>s&&s.getTracks().forEach(t=>t.stop()));if(pc)pc.close();if(ws)ws.close();
- location=info&&info.role==='hr'?'/hr':'/my'}}
+async function leave(){{
+ if(leaving)return;
+ leaving=true;
+ if(proctorTimer)clearInterval(proctorTimer);
+ if(info&&info.role==='hr'){{
+  try{{await api('/api/meetings/'+mid+'/end',{{method:'POST'}});}}catch(e){{}}
+ }}
+ try{{ws&&ws.send(JSON.stringify({{type:'bye'}}))}}catch(e){{}}
+ [local.cam,screenStream].forEach(s=>s&&s.getTracks().forEach(t=>t.stop()));
+ if(pc)pc.close();
+ if(ws)ws.close();
+ location=info&&info.role==='hr'?'/hr':'/my';
+}}
 window.addEventListener('beforeunload',()=>{{[local.cam,screenStream].forEach(s=>s&&s.getTracks().forEach(t=>t.stop()))}});
 </script></body></html>"""

@@ -99,7 +99,11 @@ def require_hr(request: Request):
 
 
 def same_origin(request: Request):
-    """CSRF guard for state-changing calls: Origin (when sent) must match Host."""
+    """CSRF guard for state-changing calls: Origin (when sent) must match Host (accounting for reverse proxies/tunnels)."""
     origin = request.headers.get("origin")
-    if origin and origin.split("://", 1)[-1] != request.headers.get("host"):
+    if not origin:
+        return
+    origin_host = origin.split("://", 1)[-1].split(":", 1)[0]
+    req_host = (request.headers.get("x-forwarded-host") or request.headers.get("host") or "").split(":", 1)[0]
+    if origin_host and req_host and origin_host != req_host:
         raise HTTPException(403, "Cross-origin request blocked")

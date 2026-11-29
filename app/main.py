@@ -14,15 +14,15 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 import httpx
-from fastapi import BackgroundTasks, Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi import BackgroundTasks, Depends, FastAPI, File, Form, Header, HTTPException, Response, UploadFile
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response as RawResponse
 
 from . import config
 from .db import connect, dumps, init_db
 from .evidence import vault
 from .fieldproof import exif_check, pdf_audit, phash
 from .gate import model, verdict
-from .meet.pages import STYLE as GLASS_STYLE
+from .meet.pages import STYLE as GLASS_STYLE, render_sidebar
 from .meet.routes import router as meet_router
 from .review.ui import PAGE
 
@@ -32,6 +32,24 @@ WEBHOOK_ALLOW = {h.strip() for h in os.getenv("VERIFYOPS_WEBHOOK_HOSTS", "").spl
 
 app = FastAPI(title="ProofyX VerifyOps", version="0.1.0")
 app.include_router(meet_router)
+
+# Modern SVG shield favicon
+_FAVICON_SVG = b"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <path fill="#2E4156" stroke="#C0C8CA" stroke-width="6" stroke-linejoin="round" d="M50 10L16 24V48C16 70 30.5 87.5 50 94C69.5 87.5 84 70 84 48V24L50 10Z"/>
+  <path fill="none" stroke="#D4D8DD" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M35 50L45 60L66 39"/>
+</svg>"""
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return RawResponse(content=_FAVICON_SVG, media_type="image/svg+xml")
+
+
+@app.get("/login-bg.jpg", include_in_schema=False)
+def login_bg():
+    return FileResponse(
+        r"C:\Users\samoh\.gemini\antigravity-cli\brain\e2812759-2b47-4448-86ff-2169e29dbe7d\login_bg_1795959581937.jpg",
+        media_type="image/jpeg",
+    )
 
 
 _tunnel_proc = None
@@ -274,52 +292,84 @@ def verify_chain():
     return {"certificates_checked": len(rows), "intact": not problems, "problems": problems}
 
 
-VERIFY_PAGE = f"""<!doctype html><html lang="en"><head><title>Verification Gate - ProofyX VerifyOps</title>{GLASS_STYLE}</head><body>
-<div class="nav"><div class="nav-in">
- <div class="brand"><span class="brand-dot"></span> ProofyX VerifyOps <span class="pill b">ML Gate</span></div>
- <div class="nav-links">
-  <a class="nav-link" href="/hr">HR Dashboard</a>
-  <a class="nav-link" href="/review">Review Queue</a>
-  <a class="nav-link" href="/docs" target="_blank">API Docs</a>
- </div>
-</div></div>
-<div class="wrap" style="max-width:920px">
- <div style="margin-bottom:16px"><h1>AI &amp; Forensic Verification Gate</h1><p class="mut">Run the loaded ONNX models (face, scene, document) + FieldProof checks on any photo or PDF.</p></div>
- <div class="card">
-  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px">
-   <h2 style="margin:0">Loaded ML Models</h2>
-   <div id="models" class="mut">Checking /health...</div>
+VERIFY_PAGE = f"""<!doctype html><html lang="en"><head><title>ML Deepfake Gate - ProofyX VerifyOps</title>{GLASS_STYLE}</head><body>
+<div class="app-layout">
+ {render_sidebar(active_page="verify")}
+ <div class="main-content">
+  <div class="topbar">
+   <div style="font-weight:700;font-size:16px;color:var(--fg)">ML Deepfake &amp; Forensic Gate</div>
+   <div style="display:flex;align-items:center;gap:10px">
+    <span class="pill b">Phase 3 Live Models</span>
+    <span id="modelsStatus" class="mut" style="font-size:12.5px">Checking /health...</span>
+   </div>
   </div>
-  <form id="vf">
-   <div class="row">
-    <div><label for="ak">API Key</label><input id="ak" type="password" value="dev-key" required></div>
-    <div><label for="it">Detection Mode</label><select id="it"><option value="auto">Auto (Scene + Face if detected)</option><option value="face">Face Deepfake Model</option><option value="photo">Scene / AI Image Model</option><option value="document">Document Tamper Model</option></select></div>
+  <div class="content-body">
+   <div style="margin-bottom:20px">
+    <h1>Multi-Modal Tamper &amp; Deepfake Analysis</h1>
+    <p class="mut">Run deep learning ONNX models (face manipulation, scene synthesis, document tampering) with FieldProof metadata and perceptual hash checks.</p>
    </div>
-   <div class="row">
-    <div><label for="f">File (JPEG, PNG, WEBP, BMP, PDF)</label><input id="f" type="file" accept="image/*,.pdf" required></div>
-    <div><label for="eid">Entity ID (optional)</label><input id="eid" placeholder="CAND-101 or INV-42"></div>
+
+   <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+     <h2 style="margin:0">Loaded Deepfake Detectors</h2>
+     <div id="models"></div>
+    </div>
+    <form id="vf">
+     <div class="row">
+      <div>
+       <label for="ak">API Authorization Key</label>
+       <input id="ak" type="password" value="dev-key" required>
+      </div>
+      <div>
+       <label for="it">Detection Pipeline Mode</label>
+       <select id="it">
+        <option value="auto">Auto (Scene + Face Detection)</option>
+        <option value="face">Face Deepfake Model (DenseNet/ResNet)</option>
+        <option value="photo">Scene / Generative AI Image Model</option>
+        <option value="document">Document Forensic Tamper Model</option>
+       </select>
+      </div>
+     </div>
+     <div class="row" style="margin-top:12px">
+      <div>
+       <label for="f">Upload Subject File (JPEG, PNG, WEBP, BMP, PDF)</label>
+       <input id="f" type="file" accept="image/*,.pdf" required>
+      </div>
+      <div>
+       <label for="eid">Target Entity ID (Optional)</label>
+       <input id="eid" placeholder="e.g. CAND-4091 or INV-821">
+      </div>
+     </div>
+     <p id="ve" class="err" role="alert"></p>
+     <div style="margin-top:18px;display:flex;justify-content:flex-end">
+      <button id="vb" type="submit">Run Forensic Verification</button>
+     </div>
+    </form>
    </div>
-   <p id="ve" class="err" role="alert"></p>
-   <button id="vb" style="margin-top:12px">Run Verification</button>
-  </form>
- </div>
- <div id="res" class="card" hidden>
-  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
-   <h2 style="margin:0">Result</h2>
-   <span id="vAction" class="pill"></span>
-   <span id="vScore" class="pill b"></span>
-  </div>
-  <div class="row">
-   <div>
-    <div class="mut" style="margin-bottom:6px">Model Scores (P(fake))</div>
-    <pre id="vModels" style="background:var(--glass2);padding:10px;border-radius:10px;border:1px solid var(--bd);overflow:auto;margin:0"></pre>
-    <div class="mut" style="margin:12px 0 6px">Forensic Flags</div>
-    <div id="vFlags"></div>
-   </div>
-   <div>
-    <div class="mut" style="margin-bottom:6px">Forensic Heatmap</div>
-    <img id="vHeat" style="max-width:100%;border-radius:12px;border:1px solid var(--bd)" hidden>
-    <div id="vNoHeat" class="mut" hidden>No image heatmap for this file.</div>
+
+   <div id="res" class="card" hidden>
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--bd)">
+     <h2 style="margin:0">Analysis Outcome</h2>
+     <div style="display:flex;align-items:center;gap:8px">
+      <span id="vAction" class="pill"></span>
+      <span id="vScore" class="pill b"></span>
+     </div>
+    </div>
+    <div class="row">
+     <div>
+      <div style="font-weight:600;font-size:13px;color:var(--fg);margin-bottom:8px">Model Scores (P(fake))</div>
+      <pre id="vModels" style="background:var(--surface-sub);padding:12px;border-radius:8px;border:1px solid var(--bd);overflow:auto;margin:0;font-size:12.5px;color:var(--pri)"></pre>
+      <div style="font-weight:600;font-size:13px;color:var(--fg);margin:16px 0 8px">Forensic Flags</div>
+      <div id="vFlags"></div>
+     </div>
+     <div>
+      <div style="font-weight:600;font-size:13px;color:var(--fg);margin-bottom:8px">Forensic Grad-CAM Heatmap</div>
+      <div style="text-align:center">
+       <img id="vHeat" style="max-width:100%;border-radius:8px;border:1px solid var(--bd)" hidden>
+       <div id="vNoHeat" class="mut" style="background:var(--surface-sub);border:1px dashed var(--bd);padding:32px;border-radius:8px" hidden>No visual heatmap generated for this document.</div>
+      </div>
+     </div>
+    </div>
    </div>
   </div>
  </div>
@@ -327,9 +377,14 @@ VERIFY_PAGE = f"""<!doctype html><html lang="en"><head><title>Verification Gate 
 <script>
 const $=id=>document.getElementById(id);
 (async()=>{{
- try{{const h=await fetch('/health').then(r=>r.json());
+ try{{
+  const h=await fetch('/health').then(r=>r.json());
+  $('modelsStatus').textContent=h.models.length?h.models.length+' models ready':'Fallback heuristic mode';
   $('models').innerHTML=h.models.length?h.models.map(m=>`<span class="pill g" style="margin-left:6px">${{m}}.onnx</span>`).join(''):'<span class="pill r">No ONNX models loaded</span>';
- }}catch(e){{$('models').textContent='Failed to load /health'}}
+ }}catch(e){{
+  $('modelsStatus').textContent='Offline';
+  $('models').textContent='Failed to connect to /health';
+ }}
 }})();
 $('vf').addEventListener('submit',async ev=>{{
  ev.preventDefault();$('ve').textContent='';$('vb').disabled=true;$('res').hidden=true;
@@ -345,17 +400,113 @@ $('vf').addEventListener('submit',async ev=>{{
   $('vScore').textContent='Trust Score: '+d.trust_score+' ('+d.confidence_band+')';
   const ms=(d.analysis&&d.analysis.model_scores)||{{}};
   $('vModels').textContent=Object.keys(ms).length?JSON.stringify(ms,null,2):'No applicable ML model ran';
-  $('vFlags').innerHTML=(d.forensic_flags||[]).length?d.forensic_flags.map(x=>`<div style="margin-bottom:6px"><span class="pill ${{x.severity==='high'?'r':'a'}}">${{x.code}}</span> <span class="mut">${{x.detail}}</span></div>`).join(''):'<span class="mut">No forensic flags triggered</span>';
+  $('vFlags').innerHTML=(d.forensic_flags||[]).length?d.forensic_flags.map(x=>`<div style="margin-bottom:6px"><span class="pill ${{x.severity==='high'?'r':'a'}}">${{x.code}}</span> <span class="mut" style="font-size:12.5px">${{x.detail}}</span></div>`).join(''):'<span class="mut" style="font-size:13px">No forensic flags triggered</span>';
   if(d.gradcam_heatmap_url){{
    const hr=await fetch(d.gradcam_heatmap_url,{{headers:{{'X-API-Key':$('ak').value}}}});
    if(hr.ok){{$('vHeat').src=URL.createObjectURL(await hr.blob());$('vHeat').hidden=false;$('vNoHeat').hidden=true}}
   }}else{{$('vHeat').hidden=true;$('vNoHeat').hidden=false}}
  }}catch(e){{$('ve').textContent=e.message}}finally{{$('vb').disabled=false}}
 }});
+function logout(){{
+ fetch('/api/logout',{{method:'POST',credentials:'same-origin'}}).then(()=>location.href='/login');
+}}
 </script></body></html>"""
 
 
-# ---------- Review queue ----------
+# ---------- Review queue & About Us ----------
+ABOUT_PAGE = f"""<!doctype html><html lang="en"><head><title>About Us - ProofyX VerifyOps</title>{GLASS_STYLE}</head><body>
+<div class="app-layout">
+ {render_sidebar(active_page="about")}
+ <div class="main-content">
+  <div class="topbar">
+   <div style="font-weight:700;font-size:16px;color:var(--fg)">Platform Overview &amp; Architecture</div>
+   <div style="display:flex;align-items:center;gap:10px">
+    <span class="pill b">Enterprise Security Suite</span>
+   </div>
+  </div>
+  <div class="content-body">
+   <div style="margin-bottom:24px">
+    <h1>About ProofyX VerifyOps</h1>
+    <p class="mut">An enterprise biometric security, tamper detection, and anti-deepfake interview verification suite designed for high-assurance hiring and identity certification.</p>
+   </div>
+
+   <div class="card" style="margin-bottom:20px;border-left:4px solid var(--pri)">
+    <h2 style="margin-bottom:8px">Part of the AI Authenticity Checker Ecosystem</h2>
+    <p class="mut" style="margin-bottom:14px">
+     This <b>HR Bot (ProofyX VerifyOps)</b> is a specialized child module of the <b>AI Authenticity Checker</b> software platform, extending its core deepfake and media-forensic capabilities into live enterprise recruitment and candidate verification.
+    </p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+     <a href="https://proofyx.vercel.app/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;background:var(--pri);color:#1A2D42;font-weight:600;font-size:13px">Visit ProofyX Web App</a>
+     <a href="https://github.com/ab-rar-6024/ai-authenticity-checker" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;background:var(--surface-sub);border:1px solid var(--bd);color:var(--fg);font-weight:600;font-size:13px">GitHub: AI Authenticity Checker</a>
+    </div>
+   </div>
+
+   <div class="card" style="margin-bottom:20px">
+    <h2 style="margin-bottom:12px">Project Creators</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+     <div style="padding:12px 14px;border-radius:8px;background:var(--surface-sub);border:1px solid var(--bd)">
+      <div style="font-weight:700;color:var(--fg)">Muhammed Sayeedur Rahman</div>
+      <div class="mut" style="font-size:12px">CEO</div>
+     </div>
+     <div style="padding:12px 14px;border-radius:8px;background:var(--surface-sub);border:1px solid var(--bd)">
+      <div style="font-weight:700;color:var(--fg)">Mohamed Abrar</div>
+      <div class="mut" style="font-size:12px">Creator &amp; Developer</div>
+     </div>
+     <div style="padding:12px 14px;border-radius:8px;background:var(--surface-sub);border:1px solid var(--bd)">
+      <div style="font-weight:700;color:var(--fg)">Mohamed Shahid</div>
+      <div class="mut" style="font-size:12px">Creator &amp; Developer</div>
+     </div>
+    </div>
+   </div>
+
+   <div class="row" style="margin-bottom:20px">
+    <div class="card" style="margin-bottom:0">
+     <h2 style="font-size:18px;margin-bottom:8px">Real-Time Interview Shield</h2>
+     <p class="mut">Continuous live facial landmark telemetry, synthetic audio spectrographic frequency analysis (120–3800 Hz band), and pupil gaze tracking to detect AI digital avatars and virtual cameras in live recruitment sessions.</p>
+    </div>
+    <div class="card" style="margin-bottom:0">
+     <h2 style="font-size:18px;margin-bottom:8px">Multi-Modal ONNX Pipeline</h2>
+     <p class="mut">On-device neural inference utilizing DenseNet and ResNet deepfake classifiers combined with Error Level Analysis (ELA) and Grad-CAM visual explainability heatmaps for verifiable transparency.</p>
+    </div>
+   </div>
+
+   <div class="row" style="margin-bottom:20px">
+    <div class="card" style="margin-bottom:0">
+     <h2 style="font-size:18px;margin-bottom:8px">Cryptographic Evidence Vault</h2>
+     <p class="mut">Every verification outcome is sealed with an Ed25519 digital signature and chained through SHA-256 Merkle-style audit logs, producing tamper-evident digital certificates ready for regulatory and compliance review.</p>
+    </div>
+    <div class="card" style="margin-bottom:0">
+     <h2 style="font-size:18px;margin-bottom:8px">Sandboxed Candidate Integrity</h2>
+     <p class="mut">Restricted in-app web browser sandbox preventing unauthorized remote assistance, background tab switching detection, clipboard monitoring, and strict meeting expiration guarantees.</p>
+    </div>
+   </div>
+
+   <div class="card">
+    <h2>Technology &amp; Standards Compliance</h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+     <span class="pill b">FastAPI Async Core</span>
+     <span class="pill b">ONNX Runtime</span>
+     <span class="pill b">MediaPipe FaceLandmarker</span>
+     <span class="pill b">TensorFlow.js WebAssembly</span>
+     <span class="pill b">Ed25519 Cryptography</span>
+     <span class="pill b">WebRTC &amp; Canvas Stream</span>
+     <span class="pill b">SQLite WAL Journal</span>
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<script>
+function logout(){{
+ fetch('/api/logout',{{method:'POST',credentials:'same-origin'}}).then(()=>location.href='/login');
+}}
+</script></body></html>"""
+
+@app.get("/about", response_class=HTMLResponse)
+def about_page():
+    return ABOUT_PAGE
+
+
 @app.get("/verify", response_class=HTMLResponse)
 def verify_page():
     return VERIFY_PAGE

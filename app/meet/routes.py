@@ -7,8 +7,8 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 
-from fastapi import APIRouter, Depends, File, HTTPException, Request, Response, UploadFile, WebSocket, WebSocketDisconnect
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from pydantic import BaseModel, EmailStr, Field
 
 from ..db import connect
@@ -47,12 +47,194 @@ def login_page():
     return pages.LOGIN
 
 
+@router.post("/api/hr-register")
+async def hr_register(
+    request: Request,
+    name: str = Form(...),
+    company: str = Form(...),
+    email: str = Form(...),
+    password: str = Form(...),
+    proof: UploadFile = File(...),
+):
+    email_clean = email.strip().lower()
+    if not name.strip() or not company.strip() or not email_clean or len(password) < 6:
+        raise HTTPException(400, "All fields are required and password must be at least 6 characters.")
+    with connect() as c:
+        existing = c.execute("SELECT id FROM users WHERE email=?", (email_clean,)).fetchone()
+        if existing:
+            raise HTTPException(409, "An account with this email already exists.")
+
+    data = await proof.read()
+    if not data or len(data) > 10 * 1024 * 1024:
+        raise HTTPException(400, "Valid proof document (max 10 MB) is required.")
+
+    req_id = str(uuid.uuid4())
+    token = secrets.token_urlsafe(32)
+    proof_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "data", "hr_proofs")
+    os.makedirs(proof_dir, exist_ok=True)
+    safe_fn = os.path.basename(proof.filename or "proof.bin").replace(" ", "_")
+    proof_path = os.path.join(proof_dir, f"{req_id}_{safe_fn}")
+    with open(proof_path, "wb") as f:
+        f.write(data)
+
+    pw_hash = auth.hash_pw(password)
+    now = datetime.now(timezone.utc).isoformat()
+    with connect() as c:
+        c.execute(
+            "INSERT INTO hr_requests (id, name, company, email, pw_hash, proof_path, approval_token, status, created_utc) VALUES (?,?,?,?,?,?,?,?,?)",
+            (req_id, name.strip(), company.strip(), email_clean, pw_hash, proof_path, token, "pending", now),
+        )
+
+    origin = (
+        os.getenv("VERIFYOPS_PUBLIC_URL", "").rstrip("/")
+        or request.headers.get("origin", "").rstrip("/")
+        or (
+            f"{request.headers.get('x-forwarded-proto', 'https')}://{request.headers.get('x-forwarded-host')}"
+            if request.headers.get("x-forwarded-host")
+            else str(request.base_url).rstrip("/")
+        )
+    )
+    approve_url = f"{origin}/api/hr-approve/{token}"
+    admin_email = os.getenv("ADMIN_EMAIL") or os.getenv("VERIFYOPS_SMTP_USER") or os.getenv("SMTP_USER") or "abrar@proofyx.local"
+    _send_mail(
+        admin_email,
+        f"[ProofyX VerifyOps] New HR Registration Request: {name.strip()} ({company.strip()})",
+        f"A new HR account request has been submitted.\n\n"
+        f"Name: {name.strip()}\n"
+        f"Company: {company.strip()}\n"
+        f"Email: {email_clean}\n"
+        f"The company proof document ({safe_fn}) is attached to this email.\n\n"
+        f"Click the link below to verify and approve this HR account:\n{approve_url}\n",
+        attachment=(data, safe_fn, proof.content_type or "application/octet-stream"),
+    )
+    return {"ok": True, "message": "Registration submitted! Pending admin verification."}
+
+
+@router.get("/api/hr-proof/{token}")
+def hr_proof(token: str):
+    with connect() as c:
+        req = c.execute("SELECT proof_path FROM hr_requests WHERE approval_token=?", (token,)).fetchone()
+    if not req or not os.path.exists(req["proof_path"]):
+        raise HTTPException(404, "Proof document not found")
+    return FileResponse(req["proof_path"])
+
+
+@router.get("/api/hr-approve/{token}", response_class=HTMLResponse)
+def hr_approve_page(token: str):
+    with connect() as c:
+        req = c.execute("SELECT * FROM hr_requests WHERE approval_token=?", (token,)).fetchone()
+    if not req:
+        return HTMLResponse("<h2>Invalid or expired verification link.</h2>", status_code=404)
+
+    proof_url = f"/api/hr-proof/{token}"
+    is_pdf = req["proof_path"].lower().endswith(".pdf")
+    proof_html = (
+        f"<iframe src='{proof_url}' style='width:100%;height:420px;border:1px solid #526880;border-radius:8px;background:#fff'></iframe>"
+        if is_pdf
+        else f"<img src='{proof_url}' alt='Company Proof' style='max-width:100%;max-height:420px;border-radius:8px;border:1px solid #526880'>"
+    )
+    status = req["status"]
+    actions_html = (
+        f"<div style='display:flex;gap:12px;margin-top:20px'>"
+        f"<form method='post' action='/api/hr-approve/{token}' style='flex:1'><input type='hidden' name='decision' value='accept'>"
+        f"<button type='submit' style='width:100%;padding:12px;border:0;border-radius:8px;background:#4ade80;color:#1A2D42;font-weight:700;cursor:pointer;font-size:14px'>Accept &amp; Approve HR</button></form>"
+        f"<form method='post' action='/api/hr-approve/{token}' style='flex:1'><input type='hidden' name='decision' value='reject'>"
+        f"<button type='submit' style='width:100%;padding:12px;border:0;border-radius:8px;background:#f87171;color:#1A2D42;font-weight:700;cursor:pointer;font-size:14px'>Reject Request</button></form>"
+        f"</div>"
+        if status == "pending"
+        else f"<div style='margin-top:16px;padding:12px;border-radius:8px;background:#243548;border:1px solid #526880;font-weight:600'>This request has already been {status}.</div>"
+    )
+
+    return HTMLResponse(f"""<!doctype html><html lang="en"><head><title>HR Verification Review - ProofyX VerifyOps</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;background:#1A2D42;color:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding:32px 16px">
+<div style="max-width:720px;margin:0 auto;background:#2E4156;border:1px solid #526880;border-radius:12px;padding:24px">
+ <h1 style="margin:0 0 6px;font-size:20px">HR Account Verification Request</h1>
+ <p style="margin:0 0 20px;color:#cbd5e1;font-size:13.5px">Review the applicant's details and uploaded company proof before accepting or rejecting.</p>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;background:#243548;padding:16px;border-radius:8px;border:1px solid #526880;margin-bottom:20px;font-size:13.5px">
+  <div><span style="color:#cbd5e1">Full Name:</span><br><strong>{req['name']}</strong></div>
+  <div><span style="color:#cbd5e1">Company:</span><br><strong>{req['company']}</strong></div>
+  <div><span style="color:#cbd5e1">Email ID:</span><br><strong>{req['email']}</strong></div>
+  <div><span style="color:#cbd5e1">Status:</span><br><strong style="text-transform:uppercase">{status}</strong></div>
+ </div>
+ <div style="margin-bottom:8px;font-size:13px;font-weight:600;color:#cbd5e1">Company Proof Document</div>
+ <div style="text-align:center;background:#1A2D42;padding:12px;border-radius:8px;border:1px solid #526880">{proof_html}</div>
+ {actions_html}
+</div></body></html>""")
+
+
+@router.post("/api/hr-approve/{token}", response_class=HTMLResponse)
+def hr_approve_action(token: str, request: Request, decision: str = Form(...)):
+    if decision not in ("accept", "reject"):
+        raise HTTPException(400, "Invalid decision")
+    with connect() as c:
+        req = c.execute("SELECT * FROM hr_requests WHERE approval_token=?", (token,)).fetchone()
+        if not req:
+            return HTMLResponse("<h2>Invalid or expired verification link.</h2>", status_code=404)
+        if req["status"] != "pending":
+            return HTMLResponse(f"<h2>This HR request was already {req['status']}.</h2>")
+        now = datetime.now(timezone.utc).isoformat()
+        new_status = "approved" if decision == "accept" else "rejected"
+        c.execute("UPDATE hr_requests SET status=? WHERE id=?", (new_status, req["id"]))
+        if decision == "accept":
+            existing = c.execute("SELECT id FROM users WHERE email=?", (req["email"],)).fetchone()
+            if not existing:
+                c.execute(
+                    "INSERT INTO users (id, email, name, role, pw_hash, must_change, created_utc) VALUES (?,?,?,?,?,?,?)",
+                    (str(uuid.uuid4()), req["email"], req["name"], "hr", req["pw_hash"], 1, now),
+                )
+
+    origin = (
+        os.getenv("VERIFYOPS_PUBLIC_URL", "").rstrip("/")
+        or (
+            f"{request.headers.get('x-forwarded-proto', 'https')}://{request.headers.get('x-forwarded-host')}"
+            if request.headers.get("x-forwarded-host")
+            else str(request.base_url).rstrip("/")
+        )
+    )
+    if decision == "accept":
+        _send_mail(
+            req["email"],
+            "[ProofyX VerifyOps] Your HR Account is Approved!",
+            f"Hello {req['name']},\n\n"
+            f"Your HR account for {req['company']} has been verified and approved.\n\n"
+            f"Login URL: {origin}/login\n"
+            f"Email: {req['email']}\n"
+            f"You will be prompted to set a new password upon signing in.\n",
+        )
+        msg_title = "HR Account Approved"
+        msg_body = f"{req['name']} ({req['email']}) from {req['company']} has been activated and notified via email."
+    else:
+        _send_mail(
+            req["email"],
+            "[ProofyX VerifyOps] HR Registration Update",
+            f"Hello {req['name']},\n\n"
+            f"Your HR account request for {req['company']} was not approved at this time.\n",
+        )
+        msg_title = "HR Request Rejected"
+        msg_body = f"The HR request for {req['name']} ({req['email']}) has been rejected and the applicant has been notified."
+
+    return HTMLResponse(
+        f"<html><body style='font-family:sans-serif;background:#1A2D42;color:#fff;padding:40px;text-align:center'>"
+        f"<h2>{msg_title}</h2><p style='color:#cbd5e1'>{msg_body}</p>"
+        f"<a href='/hr' style='color:#ffffff;text-decoration:underline'>Go to HR Dashboard</a></body></html>"
+    )
+
+
 @router.get("/hr", response_class=HTMLResponse)
 def hr_page(request: Request):
     u = auth.user_from_token(request.cookies.get(auth.COOKIE))
     if not u or u["role"] != "hr":
         return RedirectResponse("/login?next=/hr")
     return pages.HR
+
+
+@router.get("/history", response_class=HTMLResponse)
+def history_page(request: Request):
+    u = auth.user_from_token(request.cookies.get(auth.COOKIE))
+    if not u or u["role"] != "hr":
+        return RedirectResponse("/login?next=/history")
+    return pages.HISTORY
 
 
 @router.get("/my", response_class=HTMLResponse)
@@ -84,8 +266,9 @@ class ChangePwIn(BaseModel):
 @router.post("/api/auth/login", dependencies=[Depends(auth.same_origin)])
 def api_login(body: LoginIn, request: Request, response: Response):
     token, u = auth.login(body.email, body.password, request.client.host if request.client else "?")
+    is_https = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
     response.set_cookie(auth.COOKIE, token, httponly=True, samesite="lax", max_age=auth.SESSION_HOURS * 3600,
-                        secure=request.url.scheme == "https")
+                        secure=is_https)
     return {"role": u["role"], "name": u["name"], "must_change": bool(u["must_change"])}
 
 
@@ -117,7 +300,7 @@ class MeetingIn(BaseModel):
     duration_min: int = Field(30, ge=5, le=240)
 
 
-def _send_mail(to: str, subject: str, body: str) -> bool:
+def _send_mail(to: str, subject: str, body: str, attachment: tuple[bytes, str, str] | None = None) -> bool:
     resend_key = os.getenv("VERIFYOPS_RESEND_API_KEY")
     if resend_key:
         try:
@@ -145,6 +328,10 @@ def _send_mail(to: str, subject: str, body: str) -> bool:
         m = EmailMessage()
         m["From"], m["To"], m["Subject"] = os.getenv("VERIFYOPS_SMTP_FROM", "no-reply@localhost"), to, subject
         m.set_content(body)
+        if attachment:
+            att_data, att_name, att_ctype = attachment
+            maintype, _, subtype = att_ctype.partition("/")
+            m.add_attachment(att_data, maintype=maintype or "application", subtype=subtype or "octet-stream", filename=att_name)
         with smtplib.SMTP(host, int(os.getenv("VERIFYOPS_SMTP_PORT", 587)), timeout=15) as s:
             s.starttls()
             if os.getenv("VERIFYOPS_SMTP_USER"):
@@ -157,15 +344,18 @@ def _send_mail(to: str, subject: str, body: str) -> bool:
 
 
 def _public_url(request: Request | None = None) -> str:
-    env_url = os.getenv("VERIFYOPS_PUBLIC_URL", "").strip().rstrip("/")
-    if env_url and "localhost" not in env_url and "127.0.0.1" not in env_url:
-        return env_url
+    # 1. If candidate or HR is accessing through a live tunnel domain, prioritize the active Host header
     if request is not None:
         fwd_proto = request.headers.get("x-forwarded-proto")
         fwd_host = request.headers.get("x-forwarded-host") or request.headers.get("host")
         if fwd_host and not fwd_host.startswith(("localhost", "127.0.0.1")):
             proto = fwd_proto or request.url.scheme
             return f"{proto}://{fwd_host}".rstrip("/")
+    # 2. Check dynamic runtime tunnel URL
+    env_url = os.getenv("VERIFYOPS_PUBLIC_URL", "").strip().rstrip("/")
+    if env_url and "localhost" not in env_url and "127.0.0.1" not in env_url:
+        return env_url
+    if request is not None:
         return str(request.base_url).rstrip("/")
     return PUBLIC_URL
 
@@ -173,8 +363,11 @@ def _public_url(request: Request | None = None) -> str:
 def _row(m, with_people=True, base_url: str | None = None):
     active = sorted(ROOMS.get(m["id"], {}).keys())
     base = (base_url or PUBLIC_URL).rstrip("/")
+    ended_val = m["ended_utc"] if "ended_utc" in m.keys() else None
+    ended = bool(ended_val)
     d = {"id": m["id"], "title": m["title"], "start_utc": m["start_utc"], "duration_min": m["duration_min"],
-         "cancelled": bool(m["cancelled"]), "link": f"{base}/meet/{m['id']}", "active_roles": active}
+         "cancelled": bool(m["cancelled"]), "ended": ended, "ended_utc": ended_val,
+         "link": f"{base}/meet/{m['id']}", "active_roles": active}
     if with_people:
         d["candidate_name"], d["candidate_email"] = m["cname"], m["cemail"]
         d["hr_name"] = m["hname"]
@@ -199,7 +392,7 @@ def create_meeting(body: MeetingIn, request: Request, hr=Depends(auth.require_hr
             c.execute("UPDATE users SET pw_hash=?, must_change=1 WHERE id=?", (auth.hash_pw(temp_pw), cid))
     mid = secrets.token_urlsafe(9)
     with connect() as c:
-        c.execute("INSERT INTO meetings VALUES (?,?,?,?,?,?,?,0)",
+        c.execute("INSERT INTO meetings (id, title, hr_id, candidate_id, start_utc, duration_min, created_utc, cancelled, ended_utc) VALUES (?,?,?,?,?,?,?,0,NULL)",
                   (mid, body.title, hr["id"], cid, body.start_utc.astimezone(timezone.utc).isoformat(),
                    body.duration_min, now().isoformat()))
     link = f"{_public_url(request)}/meet/{mid}"
@@ -239,6 +432,27 @@ def cancel(mid: str, hr=Depends(auth.require_hr)):
     return {"ok": True}
 
 
+@router.post("/api/meetings/{mid}/end", dependencies=[Depends(auth.same_origin)])
+async def end_meeting(mid: str, hr=Depends(auth.require_hr)):
+    """Ends the meeting and immediately expires the interview link."""
+    with connect() as c:
+        n = c.execute("UPDATE meetings SET ended_utc=? WHERE id=? AND hr_id=?", (now().isoformat(), mid, hr["id"])).rowcount
+    if not n:
+        raise HTTPException(404, "Meeting not found")
+    log_event(mid, hr["id"], "ended", "hr_ended_meeting")
+
+    # If any peers are currently connected via WebSocket, inform them and disconnect
+    room = ROOMS.get(mid, {})
+    for role, ws in list(room.items()):
+        try:
+            await ws.send_json({"type": "meeting_ended", "message": "The interviewer has concluded this session. This meeting link is now expired."})
+            await ws.close(code=4401)
+        except Exception:
+            pass
+    ROOMS.pop(mid, None)
+    return {"ok": True, "ended": True}
+
+
 def _meeting_for(mid: str, u):
     with connect() as c:
         m = c.execute("""SELECT m.*, cu.name cname, hu.name hname FROM meetings m
@@ -251,11 +465,14 @@ def _meeting_for(mid: str, u):
 def _window_error(m) -> str | None:
     if m["cancelled"]:
         return "This meeting was cancelled."
+    if "ended_utc" in m.keys() and m["ended_utc"]:
+        return "This interview has been ended by the interviewer and the link has expired."
     start = datetime.fromisoformat(m["start_utc"])
     if now() < start - timedelta(minutes=JOIN_EARLY_MIN):
         return f"Too early. You can join from {(start - timedelta(minutes=JOIN_EARLY_MIN)).strftime('%H:%M UTC on %d %b')}."
-    if now() > start + timedelta(minutes=m["duration_min"] + JOIN_LATE_MIN):
-        return "This meeting has ended."
+    # Automatically expire once the duration (e.g. 30 or 90 mins) has elapsed
+    if now() > start + timedelta(minutes=m["duration_min"]):
+        return "This meeting link has expired as the scheduled duration has ended."
     return None
 
 
@@ -418,3 +635,52 @@ def in_app_search(q: str, u=Depends(auth.current_user)):
             "snippet": strip_tags(snips[i]) if i < len(snips) else "",
         })
     return {"query": q, "results": results}
+
+
+@router.get("/api/meet/proxy")
+def in_app_proxy(url: str, u=Depends(auth.current_user)):
+    """Safe reverse proxy for in-app browser viewer inside interview UI."""
+    import urllib.parse
+    import httpx
+    from fastapi.responses import Response
+
+    url = url.strip()
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        raise HTTPException(400, "Invalid URL")
+
+    # Disallow internal loopback or private ranges
+    host = parsed.hostname or ""
+    if host in ("localhost", "127.0.0.1", "0.0.0.0") or host.startswith("192.168.") or host.startswith("10."):
+        raise HTTPException(403, "Private network targets not allowed")
+
+    try:
+        with httpx.Client(timeout=15.0, follow_redirects=True) as client:
+            resp = client.get(
+                url,
+                headers={
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+                    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                },
+            )
+            content_type = resp.headers.get("content-type", "text/html")
+            content = resp.content
+
+            # If HTML, rewrite base tag so assets resolve correctly
+            if "text/html" in content_type:
+                base_tag = f'<base href="{url}"><script>window.addEventListener("beforeunload",function(){{}});</script>'.encode("utf-8")
+                if b"<head>" in content:
+                    content = content.replace(b"<head>", b"<head>" + base_tag, 1)
+                elif b"<HEAD>" in content:
+                    content = content.replace(b"<HEAD>", b"<HEAD>" + base_tag, 1)
+                else:
+                    content = base_tag + content
+
+            response_headers = {
+                "Content-Type": content_type,
+                # Strip frame blockers so candidate can view in-app
+                "Access-Control-Allow-Origin": "*",
+            }
+            return Response(content=content, status_code=resp.status_code, headers=response_headers)
+    except Exception as e:
+        raise HTTPException(502, f"Failed to load web page: {e}")

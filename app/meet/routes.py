@@ -179,10 +179,12 @@ def hr_approve_action(token: str, request: Request, decision: str = Form(...)):
         if decision == "accept":
             existing = c.execute("SELECT id FROM users WHERE email=?", (req["email"],)).fetchone()
             if not existing:
+                uid = str(uuid.uuid4())
                 c.execute(
                     "INSERT INTO users (id, email, name, role, pw_hash, must_change, created_utc) VALUES (?,?,?,?,?,?,?)",
-                    (str(uuid.uuid4()), req["email"], req["name"], "hr", req["pw_hash"], 0, now),
+                    (uid, req["email"], req["name"], "hr", req["pw_hash"], 0, now),
                 )
+                auth.sync_user_to_supabase(uid, req["email"], req["name"], "hr", req["pw_hash"], 0, now)
 
     origin = (
         os.getenv("VERIFYOPS_PUBLIC_URL", "").rstrip("/")

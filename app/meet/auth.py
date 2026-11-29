@@ -29,18 +29,65 @@ def check_pw(pw: str, stored: str) -> bool:
         return False
 
 
+def _sb_headers():
+    key = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPABASE_ANON_KEY")
+    if not key:
+        return None, None
+    url = (os.getenv("SUPABASE_URL") or "https://gudydqlpmuesbjbcpdtx.supabase.co").rstrip("/")
+    return url, {"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+
+
+def sync_user_to_supabase(uid: str, email: str, name: str, role: str, pw_hash: str, must_change: int, created_utc: str):
+    url, hdrs = _sb_headers()
+    if not url:
+        return
+    try:
+        import httpx
+        httpx.post(
+            f"{url}/rest/v1/users",
+            headers={**hdrs, "Prefer": "resolution=merge-duplicates"},
+            json={"id": uid, "email": email.lower().strip(), "name": name, "role": role, "pw_hash": pw_hash, "must_change": must_change, "created_utc": created_utc},
+            timeout=8,
+        )
+    except Exception:
+        pass
+
+
 def create_user(email: str, name: str, role: str, password: str, must_change: bool = False) -> str:
     uid = str(uuid.uuid4())
+    em = email.lower().strip()
+    pwh = hash_pw(password)
+    now = datetime.now(timezone.utc).isoformat()
     with connect() as c:
         c.execute("INSERT INTO users VALUES (?,?,?,?,?,?,?)",
-                  (uid, email.lower().strip(), name, role, hash_pw(password), int(must_change),
-                   datetime.now(timezone.utc).isoformat()))
+                  (uid, em, name, role, pwh, int(must_change), now))
+    sync_user_to_supabase(uid, em, name, role, pwh, int(must_change), now)
     return uid
 
 
 def get_user_by_email(email: str):
+    em = email.lower().strip()
     with connect() as c:
-        return c.execute("SELECT * FROM users WHERE email=?", (email.lower().strip(),)).fetchone()
+        row = c.execute("SELECT * FROM users WHERE email=?", (em,)).fetchone()
+    if row:
+        return row
+    url, hdrs = _sb_headers()
+    if not url:
+        return None
+    try:
+        import httpx
+        r = httpx.get(f"{url}/rest/v1/users", headers=hdrs, params={"email": f"eq.{em}", "limit": "1"}, timeout=8)
+        if r.status_code == 200 and r.json():
+            u = r.json()[0]
+            with connect() as c:
+                c.execute(
+                    "INSERT OR IGNORE INTO users VALUES (?,?,?,?,?,?,?)",
+                    (u["id"], u["email"], u["name"], u["role"], u["pw_hash"], int(u.get("must_change", 0)), u["created_utc"]),
+                )
+                return c.execute("SELECT * FROM users WHERE email=?", (em,)).fetchone()
+    except Exception:
+        pass
+    return None
 
 
 def _throttle(key: str):

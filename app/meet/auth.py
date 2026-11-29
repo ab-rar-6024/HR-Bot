@@ -44,14 +44,16 @@ def sync_user_to_supabase(uid: str, email: str, name: str, role: str, pw_hash: s
         return
     try:
         import httpx
-        httpx.post(
+        r = httpx.post(
             f"{url}/rest/v1/users",
             headers={**hdrs, "Prefer": "resolution=merge-duplicates"},
             json={"id": uid, "email": email.lower().strip(), "name": name, "role": role, "pw_hash": pw_hash, "must_change": must_change, "created_utc": created_utc},
             timeout=8,
         )
-    except Exception:
-        pass
+        if r.status_code >= 300:
+            print(f"[Supabase] sync_user failed ({r.status_code}): {r.text}", flush=True)
+    except Exception as e:
+        print(f"[Supabase] sync_user error: {e}", flush=True)
 
 
 def create_user(email: str, name: str, role: str, password: str, must_change: bool = False) -> str:

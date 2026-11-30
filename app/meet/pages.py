@@ -200,44 +200,50 @@ HOME = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name
 <title>ProofyX VerifyOps - Enterprise Anti-Deepfake Interview Platform</title>{STYLE}
 <style>
 :root{{
-  --bg:#1D3557;--fg:#ffffff;
-  --surface:#27446b;--surface-sub:#213b5e;
-  --bd:#456990;--bd-focus:#B8D4EE;--bd2:#5a80a8;
-  --pri:#B8D4EE;--pri-h:#FADCD5;--pri-light:rgba(184,212,238,.16);--pri-soft:rgba(184,212,238,.08);
-  --blush:#FADCD5;--peri:#A8B9D9;
-  --mut:#A8B9D9;--mut-light:#B8D4EE;
+  --bg:#0b1120;--fg:#f8fafc;
+  --surface:#111827;--surface-sub:#0f172a;
+  --bd:#1e293b;--bd-focus:#3b82f6;--bd2:#334155;
+  --pri:#3b82f6;--pri-h:#60a5fa;--pri-light:rgba(59,130,246,.15);--pri-soft:rgba(59,130,246,.08);
+  --mut:#94a3b8;--mut-light:#cbd5e1;
 }}
 html{{scroll-behavior:smooth}}
-.site-nav{{position:sticky;top:0;z-index:50;background:rgba(29,53,87,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd);height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 32px}}
-.hero-sec{{position:relative;overflow:hidden;padding:72px 24px 56px;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(184,212,238,.18),transparent)}}
-.hero-grid{{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center}}
-.hero-pill{{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;background:var(--surface);border:1px solid var(--bd);color:var(--blush);font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin-bottom:18px}}
-.hero-sec h1{{font-size:44px;line-height:1.12;margin:0 0 18px;color:var(--fg);letter-spacing:-.03em;font-weight:800}}
-.hero-sec p{{font-size:16px;line-height:1.65;color:var(--peri);margin:0 0 28px}}
-.hero-cta{{display:flex;gap:12px;flex-wrap:wrap}}
-.hero-visual{{background:var(--surface);border:1px solid var(--bd);border-radius:16px;padding:20px;box-shadow:var(--sh-lg)}}
+#pageLoader{{position:fixed;inset:0;z-index:9999;background:#0b1120;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .45s ease,visibility .45s ease}}
+#pageLoader.hide{{opacity:0;visibility:hidden;pointer-events:none}}
+#pageLoader .brand-logo-svg{{width:64px;height:64px;animation:pulseLogo 1.4s ease-in-out infinite}}
+@keyframes pulseLogo{{0%,100%{{transform:scale(1);opacity:.9}}50%{{transform:scale(1.08);opacity:1}}}}
+.site-nav{{position:sticky;top:0;z-index:50;background:rgba(11,17,32,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd);height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 32px}}
+.hero-sec{{position:relative;overflow:hidden;padding:96px 24px 72px;text-align:center;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(59,130,246,.18),transparent)}}
+.hero-in{{max-width:820px;margin:0 auto}}
+.hero-pill{{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:99px;background:var(--surface);border:1px solid var(--bd2);color:var(--pri-h);font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin-bottom:20px}}
+.hero-sec h1{{font-size:48px;line-height:1.12;margin:0 0 18px;color:var(--fg);letter-spacing:-.03em;font-weight:800}}
+.hero-sec p{{font-size:17px;line-height:1.65;color:var(--mut);max-width:640px;margin:0 auto 30px}}
+.hero-cta{{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}}
 .sec-box{{max-width:1120px;margin:0 auto;padding:56px 24px}}
 .sec-head{{text-align:center;max-width:640px;margin:0 auto 36px}}
 .sec-head h2{{font-size:28px;margin:0 0 10px;color:var(--fg);letter-spacing:-.02em}}
-.sec-head p{{margin:0;color:var(--peri);font-size:15px}}
+.sec-head p{{margin:0;color:var(--mut);font-size:15px}}
 .grid-3{{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}}
 .grid-2{{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}}
-@media(max-width:860px){{.hero-grid{{grid-template-columns:1fr}}.hero-sec h1{{font-size:30px}}.grid-3,.grid-2{{grid-template-columns:1fr}}.site-nav{{padding:0 16px}}}}
+@media(max-width:860px){{.hero-sec h1{{font-size:32px}}.grid-3,.grid-2{{grid-template-columns:1fr}}.site-nav{{padding:0 16px}}}}
 .pro-card{{background:var(--surface);border:1px solid var(--bd);border-radius:14px;padding:24px;box-shadow:var(--sh)}}
-.num-tag{{display:inline-block;font-size:11.5px;font-weight:700;color:#1D3557;background:var(--blush);padding:3px 10px;border-radius:6px;margin-bottom:12px;letter-spacing:.05em}}
+.num-tag{{display:inline-block;font-size:11.5px;font-weight:700;color:#ffffff;background:var(--pri);padding:3px 10px;border-radius:6px;margin-bottom:12px;letter-spacing:.05em}}
 .pro-card h3{{margin:0 0 8px;font-size:17px;color:var(--fg)}}
-.pro-card p{{margin:0;color:var(--peri);font-size:13.5px;line-height:1.65}}
+.pro-card p{{margin:0;color:var(--mut);font-size:13.5px;line-height:1.65}}
 details.faq-item{{background:var(--surface);border:1px solid var(--bd);border-radius:10px;padding:16px 20px;margin-bottom:12px}}
 details.faq-item summary{{cursor:pointer;font-weight:600;color:var(--fg);font-size:15px;list-style:none}}
-details.faq-item p{{margin:10px 0 0;color:var(--peri);font-size:13.5px;line-height:1.6}}
-.site-foot{{border-top:1px solid var(--bd);background:var(--surface-sub);padding:36px 24px;text-align:center;color:var(--peri);font-size:13px}}
+details.faq-item p{{margin:10px 0 0;color:var(--mut);font-size:13.5px;line-height:1.6}}
+.site-foot{{border-top:1px solid var(--bd);background:var(--surface-sub);padding:36px 24px;text-align:center;color:var(--mut);font-size:13px}}
 </style></head><body>
+<div id="pageLoader">
+ {LOGO_SVG}
+ <div style="font-weight:700;font-size:16px;color:#f8fafc;letter-spacing:.02em">ProofyX VerifyOps</div>
+</div>
 <header class="site-nav">
  <div style="display:flex;align-items:center;gap:12px">
   {LOGO_SVG}
   <div>
    <div style="font-weight:700;font-size:16px;color:var(--fg)">ProofyX VerifyOps</div>
-   <div style="font-size:11px;color:var(--peri)">Enterprise HR Verification</div>
+   <div style="font-size:11px;color:var(--mut)">Enterprise HR Verification</div>
   </div>
  </div>
  <nav style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
@@ -245,43 +251,20 @@ details.faq-item p{{margin:10px 0 0;color:var(--peri);font-size:13.5px;line-heig
   <a href="#platform" class="mut" style="font-size:13.5px;font-weight:500">Platform</a>
   <a href="#how-to-use" class="mut" style="font-size:13.5px;font-weight:500">How to Use</a>
   <a href="#faq" class="mut" style="font-size:13.5px;font-weight:500">FAQ</a>
-  <a href="/login"><button class="sm" style="padding:8px 18px">Sign In</button></a>
+  <a href="/login"><button class="sm" style="padding:8px 18px;color:#fff">Sign In</button></a>
  </nav>
 </header>
 
 <section class="hero-sec">
- <div class="hero-grid">
-  <div>
-   <div class="hero-pill">AI Authenticity Checker Ecosystem</div>
-   <h1>The Standard for Deepfake-Proof Live Interviews</h1>
-   <p>
-    Eliminate candidate impersonation, AI digital avatars, and hidden assistance. ProofyX VerifyOps delivers real-time biometric telemetry, enforced screen proctoring, and cryptographically signed audit trails.
-   </p>
-   <div class="hero-cta">
-    <a href="/login"><button style="padding:12px 26px;font-size:14.5px">Launch Workspace</button></a>
-    <a href="#how-to-use"><button class="sec" style="padding:12px 26px;font-size:14.5px">How It Works</button></a>
-   </div>
-  </div>
-  <div class="hero-visual">
-   <svg viewBox="0 0 420 260" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block">
-    <rect width="420" height="260" rx="10" fill="#1D3557"/>
-    <rect x="16" y="16" width="250" height="170" rx="8" fill="#27446b" stroke="#456990"/>
-    <circle cx="141" cy="86" r="34" stroke="#B8D4EE" stroke-width="2" stroke-dasharray="4 4"/>
-    <circle cx="141" cy="78" r="14" fill="#B8D4EE" fill-opacity="0.25" stroke="#B8D4EE" stroke-width="2"/>
-    <path d="M115 124C115 110 127 102 141 102C155 102 167 110 167 124" stroke="#B8D4EE" stroke-width="2" stroke-linecap="round"/>
-    <rect x="24" y="24" width="84" height="20" rx="4" fill="#1D3557" stroke="#FADCD5"/>
-    <text x="34" y="38" fill="#FADCD5" font-size="10" font-family="sans-serif" font-weight="bold">LIVE SHIELD</text>
-    <rect x="278" y="16" width="126" height="80" rx="8" fill="#27446b" stroke="#456990"/>
-    <text x="290" y="38" fill="#B8D4EE" font-size="10" font-family="sans-serif" font-weight="bold">FACE ML</text>
-    <text x="290" y="60" fill="#ffffff" font-size="16" font-family="sans-serif" font-weight="bold">99.4% Real</text>
-    <text x="290" y="78" fill="#A8B9D9" font-size="10" font-family="sans-serif">Eye Gaze: Centered</text>
-    <rect x="278" y="106" width="126" height="80" rx="8" fill="#27446b" stroke="#456990"/>
-    <text x="290" y="128" fill="#FADCD5" font-size="10" font-family="sans-serif" font-weight="bold">PROCTORING</text>
-    <text x="290" y="150" fill="#ffffff" font-size="13" font-family="sans-serif" font-weight="bold">Fullscreen Lock</text>
-    <text x="290" y="168" fill="#A8B9D9" font-size="10" font-family="sans-serif">Entire Screen Active</text>
-    <rect x="16" y="198" width="388" height="46" rx="8" fill="#27446b" stroke="#456990"/>
-    <text x="30" y="225" fill="#B8D4EE" font-size="12" font-family="sans-serif" font-weight="bold">Ed25519 Signed Audit Vault &bull; 720p HD WebRTC Stream</text>
-   </svg>
+ <div class="hero-in">
+  <div class="hero-pill">AI Authenticity Checker Ecosystem</div>
+  <h1>The Standard for Deepfake-Proof Live Interviews</h1>
+  <p>
+   Eliminate candidate impersonation, AI digital avatars, and hidden assistance. ProofyX VerifyOps delivers real-time biometric telemetry, enforced screen proctoring, and cryptographically signed audit trails.
+  </p>
+  <div class="hero-cta">
+   <a href="/login"><button style="padding:13px 28px;font-size:15px;color:#fff">Launch Workspace</button></a>
+   <a href="#how-to-use"><button class="sec" style="padding:13px 28px;font-size:15px">How It Works</button></a>
   </div>
  </div>
 </section>
@@ -291,13 +274,13 @@ details.faq-item p{{margin:10px 0 0;color:var(--peri);font-size:13.5px;line-heig
   <h2>About Us</h2>
   <p>HR Bot (ProofyX VerifyOps) is a specialized child module of the AI Authenticity Checker ecosystem.</p>
  </div>
- <div class="pro-card" style="border-left:4px solid var(--blush);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:20px">
+ <div class="pro-card" style="border-left:4px solid var(--pri);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:20px">
   <div>
    <h3 style="margin:0 0 6px">Part of the AI Authenticity Checker Ecosystem</h3>
    <p style="margin:0">Extending enterprise deepfake and media-forensic capabilities into live recruitment and candidate verification.</p>
   </div>
   <div style="display:flex;gap:12px;flex-wrap:wrap">
-   <a href="https://proofyx.vercel.app/" target="_blank" rel="noopener noreferrer"><button class="sm">Visit ProofyX Web App</button></a>
+   <a href="https://proofyx.vercel.app/" target="_blank" rel="noopener noreferrer"><button class="sm" style="color:#fff">Visit ProofyX Web App</button></a>
    <a href="https://github.com/ab-rar-6024/ai-authenticity-checker" target="_blank" rel="noopener noreferrer"><button class="sec sm">GitHub Repository</button></a>
   </div>
  </div>
@@ -384,6 +367,9 @@ details.faq-item p{{margin:10px 0 0;color:var(--peri);font-size:13.5px;line-heig
  <div style="color:var(--fg);font-weight:700;font-size:14px;margin-bottom:6px">ProofyX VerifyOps &mdash; Enterprise HR Verification Suite</div>
  <div>Created by <b>Muhammed Sayeedur Rahman</b> (CEO), <b>Mohamed Abrar</b>, and <b>Mohamed Shahid</b></div>
 </footer>
+<script>
+window.addEventListener('load',()=>setTimeout(()=>document.getElementById('pageLoader').classList.add('hide'),450));
+</script>
 </body></html>"""
 
 LOGIN = f"""<!doctype html><html lang="en"><head><title>Sign in - ProofyX VerifyOps</title>{STYLE}</head><body style="background:var(--bg) url('/login-bg.jpg') center/cover no-repeat fixed;display:flex;align-items:center;justify-content:center;min-height:100vh">

@@ -376,7 +376,7 @@ details.faq-item p{{margin:10px 0 0;color:var(--mut);font-size:13.5px;line-heigh
 
 <footer class="site-foot">
  <div style="color:var(--fg);font-weight:700;font-size:14px;margin-bottom:6px">ProofyX VerifyOps &mdash; Enterprise HR Verification Suite</div>
- <div>Created by <b>Muhammed Sayeedur Rahman</b> (CEO), <b>Mohamed Abrar</b>, and <b>Mohamed Shahid</b></div>
+ <div>Created by <b>Muhammed Sayeedur Rahman</b> (CEO), <b>Mohamed Abrar</b>, <b>Mohamed Shahid</b>, and <b>Mohamed Kalith</b></div>
 </footer>
 <script>
 window.addEventListener('load',()=>setTimeout(()=>document.getElementById('pageLoader').classList.add('hide'),450));

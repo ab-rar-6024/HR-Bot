@@ -78,6 +78,20 @@ def login_bg():
     return RawResponse(content=_LOGIN_BG_SVG, media_type="image/svg+xml")
 
 
+@app.get("/hero-img.jpg", include_in_schema=False)
+def hero_img():
+    import base64
+    from .meet.assets import HERO_IMG_B64
+    return RawResponse(content=base64.b64decode(HERO_IMG_B64), media_type="image/jpeg")
+
+
+@app.get("/about-img.jpg", include_in_schema=False)
+def about_img():
+    import base64
+    from .meet.assets import ABOUT_IMG_B64
+    return RawResponse(content=base64.b64decode(ABOUT_IMG_B64), media_type="image/jpeg")
+
+
 _tunnel_proc = None
 
 

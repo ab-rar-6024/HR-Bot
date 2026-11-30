@@ -209,22 +209,24 @@ HOME = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name
 html{{scroll-behavior:smooth}}
 #pageLoader{{position:fixed;inset:0;z-index:9999;background:#0b1120;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .45s ease,visibility .45s ease}}
 #pageLoader.hide{{opacity:0;visibility:hidden;pointer-events:none}}
-#pageLoader .brand-logo-svg{{width:64px;height:64px;animation:pulseLogo 1.4s ease-in-out infinite}}
-@keyframes pulseLogo{{0%,100%{{transform:scale(1);opacity:.9}}50%{{transform:scale(1.08);opacity:1}}}}
+#pageLoader .brand-logo-svg{{width:72px;height:72px;animation:popLogo .6s cubic-bezier(.16,1,.3,1) forwards}}
+@keyframes popLogo{{0%{{transform:scale(.35);opacity:0}}70%{{transform:scale(1.12);opacity:1}}100%{{transform:scale(1);opacity:1}}}}
 .site-nav{{position:sticky;top:0;z-index:50;background:rgba(11,17,32,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd);height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 32px}}
-.hero-sec{{position:relative;overflow:hidden;padding:96px 24px 72px;text-align:center;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(59,130,246,.18),transparent)}}
-.hero-in{{max-width:820px;margin:0 auto}}
-.hero-pill{{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:99px;background:var(--surface);border:1px solid var(--bd2);color:var(--pri-h);font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin-bottom:20px}}
-.hero-sec h1{{font-size:48px;line-height:1.12;margin:0 0 18px;color:var(--fg);letter-spacing:-.03em;font-weight:800}}
-.hero-sec p{{font-size:17px;line-height:1.65;color:var(--mut);max-width:640px;margin:0 auto 30px}}
-.hero-cta{{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}}
+.hero-sec{{position:relative;overflow:hidden;padding:72px 24px 64px;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(59,130,246,.18),transparent)}}
+.hero-grid{{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center}}
+.hero-pill{{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:99px;background:var(--surface);border:1px solid var(--bd2);color:var(--pri-h);font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin-bottom:18px}}
+.hero-sec h1{{font-size:44px;line-height:1.12;margin:0 0 18px;color:var(--fg);letter-spacing:-.03em;font-weight:800}}
+.hero-sec p{{font-size:16.5px;line-height:1.65;color:var(--mut);margin:0 0 28px}}
+.hero-cta{{display:flex;gap:14px;flex-wrap:wrap}}
+.img-frame{{border-radius:16px;overflow:hidden;border:1px solid var(--bd2);box-shadow:0 20px 40px rgba(0,0,0,.45);background:var(--surface)}}
+.img-frame img{{width:100%;height:auto;display:block}}
 .sec-box{{max-width:1120px;margin:0 auto;padding:56px 24px}}
 .sec-head{{text-align:center;max-width:640px;margin:0 auto 36px}}
 .sec-head h2{{font-size:28px;margin:0 0 10px;color:var(--fg);letter-spacing:-.02em}}
 .sec-head p{{margin:0;color:var(--mut);font-size:15px}}
 .grid-3{{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}}
 .grid-2{{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}}
-@media(max-width:860px){{.hero-sec h1{{font-size:32px}}.grid-3,.grid-2{{grid-template-columns:1fr}}.site-nav{{padding:0 16px}}}}
+@media(max-width:860px){{.hero-grid{{grid-template-columns:1fr}}.hero-sec h1{{font-size:32px}}.grid-3,.grid-2{{grid-template-columns:1fr}}.site-nav{{padding:0 16px}}}}
 .pro-card{{background:var(--surface);border:1px solid var(--bd);border-radius:14px;padding:24px;box-shadow:var(--sh)}}
 .num-tag{{display:inline-block;font-size:11.5px;font-weight:700;color:#ffffff;background:var(--pri);padding:3px 10px;border-radius:6px;margin-bottom:12px;letter-spacing:.05em}}
 .pro-card h3{{margin:0 0 8px;font-size:17px;color:var(--fg)}}
@@ -256,15 +258,20 @@ details.faq-item p{{margin:10px 0 0;color:var(--mut);font-size:13.5px;line-heigh
 </header>
 
 <section class="hero-sec">
- <div class="hero-in">
-  <div class="hero-pill">AI Authenticity Checker Ecosystem</div>
-  <h1>The Standard for Deepfake-Proof Live Interviews</h1>
-  <p>
-   Eliminate candidate impersonation, AI digital avatars, and hidden assistance. ProofyX VerifyOps delivers real-time biometric telemetry, enforced screen proctoring, and cryptographically signed audit trails.
-  </p>
-  <div class="hero-cta">
-   <a href="/login"><button style="padding:13px 28px;font-size:15px;color:#fff">Launch Workspace</button></a>
-   <a href="#how-to-use"><button class="sec" style="padding:13px 28px;font-size:15px">How It Works</button></a>
+ <div class="hero-grid">
+  <div>
+   <div class="hero-pill">AI Authenticity Checker Ecosystem</div>
+   <h1>The Standard for Deepfake-Proof Live Interviews</h1>
+   <p>
+    Eliminate candidate impersonation, AI digital avatars, and hidden assistance. ProofyX VerifyOps delivers real-time biometric telemetry, enforced screen proctoring, and cryptographically signed audit trails.
+   </p>
+   <div class="hero-cta">
+    <a href="/login"><button style="padding:13px 28px;font-size:15px;color:#fff">Launch Workspace</button></a>
+    <a href="#how-to-use"><button class="sec" style="padding:13px 28px;font-size:15px">How It Works</button></a>
+   </div>
+  </div>
+  <div class="img-frame">
+   <img src="/hero-img.jpg" alt="ProofyX VerifyOps Biometric Security">
   </div>
  </div>
 </section>
@@ -274,14 +281,17 @@ details.faq-item p{{margin:10px 0 0;color:var(--mut);font-size:13.5px;line-heigh
   <h2>About Us</h2>
   <p>HR Bot (ProofyX VerifyOps) is a specialized child module of the AI Authenticity Checker ecosystem.</p>
  </div>
- <div class="pro-card" style="border-left:4px solid var(--pri);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:20px">
-  <div>
-   <h3 style="margin:0 0 6px">Part of the AI Authenticity Checker Ecosystem</h3>
-   <p style="margin:0">Extending enterprise deepfake and media-forensic capabilities into live recruitment and candidate verification.</p>
+ <div class="grid-2" style="align-items:center;margin-bottom:24px">
+  <div class="img-frame">
+   <img src="/about-img.jpg" alt="AI Authenticity Checker Forensics">
   </div>
-  <div style="display:flex;gap:12px;flex-wrap:wrap">
-   <a href="https://proofyx.vercel.app/" target="_blank" rel="noopener noreferrer"><button class="sm" style="color:#fff">Visit ProofyX Web App</button></a>
-   <a href="https://github.com/ab-rar-6024/ai-authenticity-checker" target="_blank" rel="noopener noreferrer"><button class="sec sm">GitHub Repository</button></a>
+  <div class="pro-card" style="border-left:4px solid var(--pri)">
+   <h3 style="margin:0 0 10px">Part of the AI Authenticity Checker Ecosystem</h3>
+   <p style="margin:0 0 18px">Extending enterprise deepfake and media-forensic capabilities into live recruitment, candidate verification, and tamper-evident audit logging.</p>
+   <div style="display:flex;gap:12px;flex-wrap:wrap">
+    <a href="https://proofyx.vercel.app/" target="_blank" rel="noopener noreferrer"><button class="sm" style="color:#fff">Visit ProofyX Web App</button></a>
+    <a href="https://github.com/ab-rar-6024/ai-authenticity-checker" target="_blank" rel="noopener noreferrer"><button class="sec sm">GitHub Repository</button></a>
+   </div>
   </div>
  </div>
  <div class="grid-3">

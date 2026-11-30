@@ -199,8 +199,15 @@ function statusBadge(m){
 HOME = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ProofyX VerifyOps - Enterprise Anti-Deepfake Interview Platform</title>{STYLE}
 <style>
-.site-nav{{position:sticky;top:0;z-index:50;background:rgba(26,45,66,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd);height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 32px}}
-.hero-sec{{position:relative;overflow:hidden;padding:88px 24px 64px;text-align:center;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(255,255,255,.10),transparent)}}
+:root{{
+  --bg:#090d16;--fg:#ffffff;
+  --surface:#111827;--surface-sub:#161f30;
+  --bd:#1f2937;--bd-focus:#38bdf8;--bd2:#374151;
+  --pri:#38bdf8;--pri-h:#7dd3fc;--pri-light:rgba(56,189,248,.14);--pri-soft:rgba(56,189,248,.08);
+  --mut:#9ca3af;--mut-light:#d1d5db;
+}}
+.site-nav{{position:sticky;top:0;z-index:50;background:rgba(9,13,22,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd);height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 32px}}
+.hero-sec{{position:relative;overflow:hidden;padding:88px 24px 64px;text-align:center;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(56,189,248,.15),transparent)}}
 .hero-in{{max-width:900px;margin:0 auto;position:relative;z-index:2}}
 .hero-pill{{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:99px;background:var(--surface);border:1px solid var(--bd2);color:var(--fg);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:22px}}
 .hero-sec h1{{font-size:48px;line-height:1.12;margin:0 0 20px;color:var(--fg);letter-spacing:-.03em;font-weight:800}}

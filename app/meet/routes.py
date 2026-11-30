@@ -38,7 +38,7 @@ def log_event(mid: str, uid: str | None, name: str, detail: str = ""):
 def root(request: Request):
     u = auth.user_from_token(request.cookies.get(auth.COOKIE))
     if not u:
-        return RedirectResponse("/login")
+        return pages.HOME
     return RedirectResponse("/hr" if u["role"] == "hr" else "/my")
 
 

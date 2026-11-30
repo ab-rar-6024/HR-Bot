@@ -199,69 +199,124 @@ function statusBadge(m){
 HOME = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ProofyX VerifyOps - Enterprise Anti-Deepfake Interview Platform</title>{STYLE}
 <style>
-.hero{{padding:72px 24px 56px;text-align:center;max-width:860px;margin:0 auto}}
-.hero-badge{{display:inline-block;padding:5px 14px;border-radius:99px;background:var(--pri-light);border:1px solid var(--bd);color:var(--fg);font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:18px}}
-.hero h1{{font-size:38px;line-height:1.18;margin:0 0 16px;color:var(--fg);letter-spacing:-.02em}}
-.hero p{{font-size:16px;line-height:1.65;color:var(--mut);max-width:660px;margin:0 auto 28px}}
-.hero-cta{{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}}
-.sec-wrap{{max-width:1080px;margin:0 auto;padding:24px 24px 56px}}
-.grid-4{{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}}
-@media(max-width:768px){{.hero h1{{font-size:28px}}.grid-4{{grid-template-columns:1fr}}}}
-.feat-card{{background:var(--surface);border:1px solid var(--bd);border-radius:12px;padding:24px;box-shadow:var(--sh)}}
-.feat-card h3{{margin:0 0 8px;font-size:16px;color:var(--fg)}}
-.feat-card p{{margin:0;color:var(--mut);font-size:13.5px;line-height:1.6}}
-.site-foot{{border-top:1px solid var(--bd);background:var(--surface);padding:28px 24px;text-align:center;color:var(--mut);font-size:13px}}
+.site-nav{{position:sticky;top:0;z-index:50;background:rgba(26,45,66,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd);height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 32px}}
+.hero-sec{{position:relative;overflow:hidden;padding:88px 24px 64px;text-align:center;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(255,255,255,.10),transparent)}}
+.hero-in{{max-width:900px;margin:0 auto;position:relative;z-index:2}}
+.hero-pill{{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:99px;background:var(--surface);border:1px solid var(--bd2);color:var(--fg);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:22px}}
+.hero-sec h1{{font-size:48px;line-height:1.12;margin:0 0 20px;color:var(--fg);letter-spacing:-.03em;font-weight:800}}
+.hero-sec p{{font-size:17px;line-height:1.65;color:var(--mut);max-width:680px;margin:0 auto 32px}}
+.hero-cta{{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:48px}}
+.stats-bar{{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:920px;margin:0 auto;background:var(--surface);border:1px solid var(--bd);border-radius:14px;padding:20px 24px;box-shadow:var(--sh-lg)}}
+.stat-item .sv{{font-size:24px;font-weight:800;color:var(--fg);letter-spacing:-.02em}}
+.stat-item .sl{{font-size:12px;color:var(--mut);margin-top:4px;text-transform:uppercase;letter-spacing:.04em}}
+.sec-box{{max-width:1120px;margin:0 auto;padding:64px 24px}}
+.sec-head{{text-align:center;max-width:640px;margin:0 auto 40px}}
+.sec-head h2{{font-size:30px;margin:0 0 10px;color:var(--fg);letter-spacing:-.02em}}
+.sec-head p{{margin:0;color:var(--mut);font-size:15px}}
+.grid-3{{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}}
+.grid-2{{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}}
+@media(max-width:860px){{.hero-sec h1{{font-size:32px}}.stats-bar{{grid-template-columns:repeat(2,1fr)}}.grid-3,.grid-2{{grid-template-columns:1fr}}.site-nav{{padding:0 16px}}}}
+.pro-card{{background:var(--surface);border:1px solid var(--bd);border-radius:14px;padding:26px;box-shadow:var(--sh);transition:border-color .2s,transform .2s}}
+.pro-card:hover{{border-color:var(--bd-focus);transform:translateY(-2px)}}
+.num-tag{{display:inline-block;font-size:11.5px;font-weight:700;color:#1A2D42;background:var(--fg);padding:3px 10px;border-radius:6px;margin-bottom:14px;letter-spacing:.05em}}
+.pro-card h3{{margin:0 0 8px;font-size:17px;color:var(--fg)}}
+.pro-card p{{margin:0;color:var(--mut);font-size:13.5px;line-height:1.65}}
+.site-foot{{border-top:1px solid var(--bd);background:var(--surface);padding:36px 24px;text-align:center;color:var(--mut);font-size:13px}}
 </style></head><body>
-<header class="topbar">
+<header class="site-nav">
  <div style="display:flex;align-items:center;gap:12px">
   {LOGO_SVG}
-  <span style="font-weight:700;font-size:16px;color:var(--fg)">ProofyX VerifyOps</span>
+  <div>
+   <div style="font-weight:700;font-size:16px;color:var(--fg);letter-spacing:-.01em">ProofyX VerifyOps</div>
+   <div style="font-size:11px;color:var(--mut)">Enterprise HR Verification</div>
+  </div>
  </div>
- <div style="display:flex;align-items:center;gap:12px">
-  <a href="#features" class="mut" style="font-size:13.5px;font-weight:500">Features</a>
+ <nav style="display:flex;align-items:center;gap:22px">
+  <a href="#workflow" class="mut" style="font-size:13.5px;font-weight:500">How It Works</a>
+  <a href="#capabilities" class="mut" style="font-size:13.5px;font-weight:500">Capabilities</a>
   <a href="/about" class="mut" style="font-size:13.5px;font-weight:500">About Us</a>
-  <a href="/login"><button class="sm">Sign In</button></a>
- </div>
+  <a href="/login"><button class="sm" style="padding:8px 18px">Sign In</button></a>
+ </nav>
 </header>
 
-<section class="hero">
- <div class="hero-badge">Enterprise Biometric &amp; Deepfake Security</div>
- <h1>Verified, Tamper-Proof Live Technical Interviews</h1>
- <p>
-  ProofyX VerifyOps combines real-time anti-deepfake facial telemetry, eye-gaze tracking, voice frequency analysis, and enforced entire-screen proctoring to ensure every candidate evaluation is authentic.
- </p>
- <div class="hero-cta">
-  <a href="/login"><button style="padding:12px 26px;font-size:14.5px">Sign In to Workspace</button></a>
-  <a href="/about"><button class="sec" style="padding:12px 26px;font-size:14.5px">Explore Architecture</button></a>
+<section class="hero-sec">
+ <div class="hero-in">
+  <div class="hero-pill">AI Authenticity Checker Ecosystem</div>
+  <h1>The Standard for Deepfake-Proof Live Interviews</h1>
+  <p>
+   Eliminate candidate impersonation, AI digital avatars, and hidden assistance. ProofyX VerifyOps delivers real-time biometric telemetry, enforced screen proctoring, and cryptographically signed audit trails.
+  </p>
+  <div class="hero-cta">
+   <a href="/login"><button style="padding:13px 28px;font-size:15px">Launch Workspace</button></a>
+   <a href="/about"><button class="sec" style="padding:13px 28px;font-size:15px">Platform Architecture</button></a>
+  </div>
+  <div class="stats-bar">
+   <div class="stat-item"><div class="sv">ONNX</div><div class="sl">Real-Time Face ML</div></div>
+   <div class="stat-item"><div class="sv">720p HD</div><div class="sl">WebRTC Telemetry</div></div>
+   <div class="stat-item"><div class="sv">Ed25519</div><div class="sl">Signed Evidence</div></div>
+   <div class="stat-item"><div class="sv">100%</div><div class="sl">Fullscreen Lock</div></div>
+  </div>
  </div>
 </section>
 
-<section id="features" class="sec-wrap">
- <div class="grid-4">
-  <div class="feat-card">
+<section id="workflow" class="sec-box" style="padding-bottom:24px">
+ <div class="sec-head">
+  <h2>Three-Stage Verification Pipeline</h2>
+  <p>Built for high-assurance technical hiring from invitation dispatch to final audit.</p>
+ </div>
+ <div class="grid-3">
+  <div class="pro-card">
+   <span class="num-tag">STEP 01</span>
+   <h3>Schedule &amp; Dispatch</h3>
+   <p>HR schedules an interview and dispatches single-session credentials automatically. New HRs onboard via company proof verification.</p>
+  </div>
+  <div class="pro-card">
+   <span class="num-tag">STEP 02</span>
+   <h3>Enforced Biometric Room</h3>
+   <p>Candidates enter in fullscreen mode with mandatory entire-screen sharing, live eye-gaze tracking, voice band analysis, and anti-deepfake checks.</p>
+  </div>
+  <div class="pro-card">
+   <span class="num-tag">STEP 03</span>
+   <h3>Forensic Audit &amp; Archive</h3>
+   <p>Suspicious uploads route to the ML Deepfake Gate and Review Queue with Grad-CAM heatmaps, while completed calls archive to Call History.</p>
+  </div>
+ </div>
+</section>
+
+<section id="capabilities" class="sec-box">
+ <div class="sec-head">
+  <h2>Enterprise Security Capabilities</h2>
+  <p>Every layer of the interview and document pipeline is monitored and cryptographically verifiable.</p>
+ </div>
+ <div class="grid-2">
+  <div class="pro-card">
+   <span class="num-tag">01</span>
    <h3>Real-Time Interview Shield</h3>
-   <p>Continuous facial landmark telemetry, voice spectrographic frequency analysis (120–3800 Hz), and pupil gaze tracking to detect AI avatars and virtual cameras live.</p>
+   <p>Continuous facial landmark telemetry, voice spectrographic frequency analysis (120–3800 Hz), and pupil gaze tracking to detect AI avatars and virtual cameras.</p>
   </div>
-  <div class="feat-card">
-   <h3>Enforced Fullscreen &amp; Screen Share</h3>
-   <p>Requires entire-screen sharing before entry and automatically locks the session in fullscreen mode if tab switching or window defocus is detected.</p>
+  <div class="pro-card">
+   <span class="num-tag">02</span>
+   <h3>Fullscreen &amp; Tab Lockout</h3>
+   <p>Automatically locks the interview room in fullscreen and triggers an immediate proctoring violation overlay if tab switching or screen-share stop occurs.</p>
   </div>
-  <div class="feat-card">
+  <div class="pro-card">
+   <span class="num-tag">03</span>
    <h3>Multi-Modal ONNX Deepfake Gate</h3>
    <p>Run neural deepfake classifiers across face, scene, and document uploads with Error Level Analysis (ELA) and Grad-CAM visual heatmaps.</p>
   </div>
-  <div class="feat-card">
+  <div class="pro-card">
+   <span class="num-tag">04</span>
    <h3>Cryptographic Evidence Vault</h3>
-   <p>Every verification outcome is sealed with an Ed25519 digital signature and chained through SHA-256 audit logs for compliance.</p>
+   <p>Every verification outcome is sealed with an Ed25519 digital signature and chained through SHA-256 audit logs for regulatory compliance.</p>
   </div>
  </div>
 
- <div class="card" style="margin-top:24px;border-left:4px solid var(--pri);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+ <div class="pro-card" style="margin-top:28px;border-left:4px solid var(--fg);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap">
   <div>
-   <h2 style="margin:0 0 6px;font-size:16px">Part of the AI Authenticity Checker Ecosystem</h2>
-   <p class="mut" style="margin:0;font-size:13.5px">HR Bot (ProofyX VerifyOps) is a specialized child module of the AI Authenticity Checker platform.</p>
+   <h3 style="margin:0 0 6px">Part of the AI Authenticity Checker Ecosystem</h3>
+   <p style="margin:0">HR Bot (ProofyX VerifyOps) is a specialized child module of the AI Authenticity Checker platform.</p>
   </div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap">
+  <div style="display:flex;gap:12px;flex-wrap:wrap">
    <a href="https://proofyx.vercel.app/" target="_blank" rel="noopener noreferrer"><button class="sm">Visit ProofyX Web App</button></a>
    <a href="https://github.com/ab-rar-6024/ai-authenticity-checker" target="_blank" rel="noopener noreferrer"><button class="sec sm">GitHub Repository</button></a>
   </div>
@@ -269,7 +324,7 @@ HOME = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name
 </section>
 
 <footer class="site-foot">
- <div style="color:var(--fg);font-weight:600;margin-bottom:6px">ProofyX VerifyOps &mdash; Enterprise HR Verification Suite</div>
+ <div style="color:var(--fg);font-weight:700;font-size:14px;margin-bottom:6px">ProofyX VerifyOps &mdash; Enterprise HR Verification Suite</div>
  <div>Created by <b>Muhammed Sayeedur Rahman</b> (CEO), <b>Mohamed Abrar</b>, and <b>Mohamed Shahid</b></div>
 </footer>
 </body></html>"""

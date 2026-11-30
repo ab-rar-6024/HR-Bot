@@ -496,6 +496,10 @@ ABOUT_PAGE = f"""<!doctype html><html lang="en"><head><title>About Us - ProofyX 
       <div style="font-weight:700;color:var(--fg)">Mohamed Shahid</div>
       <div class="mut" style="font-size:12px">Creator &amp; Developer</div>
      </div>
+     <div style="padding:12px 14px;border-radius:8px;background:var(--surface-sub);border:1px solid var(--bd)">
+      <div style="font-weight:700;color:var(--fg)">Mohamed Kalith</div>
+      <div class="mut" style="font-size:12px">Creator &amp; Developer</div>
+     </div>
     </div>
    </div>
 

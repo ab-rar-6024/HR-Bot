@@ -294,10 +294,11 @@ details.faq-item p{{margin:10px 0 0;color:var(--mut);font-size:13.5px;line-heigh
    </div>
   </div>
  </div>
- <div class="grid-3">
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px">
   <div class="pro-card"><h3>Muhammed Sayeedur Rahman</h3><p>CEO</p></div>
   <div class="pro-card"><h3>Mohamed Abrar</h3><p>Creator &amp; Developer</p></div>
   <div class="pro-card"><h3>Mohamed Shahid</h3><p>Creator &amp; Developer</p></div>
+  <div class="pro-card"><h3>Mohamed Kalith</h3><p>Creator &amp; Developer</p></div>
  </div>
 </section>
 
